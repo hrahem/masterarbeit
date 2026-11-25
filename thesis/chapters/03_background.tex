@@ -1,208 +1,32 @@
 \chapter{Theoretical Background}
-\label{chap:background}
-
-This chapter introduces the key concepts and methods used in this thesis. The focus is on techniques relevant to sequential decision-making and adaptive experimentation in email campaign optimization. Since these concepts are well established in the literature, only the essential ideas required to understand the methodology are presented.
-
-\section{A/B Testing}
-
-A/B testing is a statistical method used to compare two or more variants of a design by randomly assigning users to different groups and measuring a target metric such as click-through rate or conversion rate~\cite{kohavi2009controlled}. In email marketing, it is commonly applied to evaluate variations in subject lines, layouts, or call-to-action elements. Despite its widespread use, A/B testing has well-documented limitations: it requires large traffic volumes to reach statistical significance, does not adapt during the experiment, and cannot personalize decisions to individual users~\cite{deng2013improving}.
-
-\begin{figure}[htbp]
-    \centering
-    \begin{tikzpicture}[
-        node distance=0.5cm and 0.9cm,
-        box/.style={rectangle, draw, rounded corners=3pt, fill=gray!10,
-                    text width=2.6cm, align=center, minimum height=0.9cm, font=\small},
-        arr/.style={->, thick, >=stealth}
-    ]
-        \node[box] (traffic) {Recipients \\ (100\,\%)};
-        \node[box, above right=of traffic] (va) {Variant $A$ \\ (50\,\%)};
-        \node[box, below right=of traffic] (vb) {Variant $B$ \\ (50\,\%)};
-        \node[box, below right=of va] (test) {Significance test};
-        \node[box, right=of test] (winner) {Winner applied \\ to all recipients};
-        \draw[arr] (traffic) -- (va);
-        \draw[arr] (traffic) -- (vb);
-        \draw[arr] (va) -- (test);
-        \draw[arr] (vb) -- (test);
-        \draw[arr] (test) -- (winner);
-    \end{tikzpicture}
-    \caption{Classical A/B test: traffic is split evenly for the full duration of the
-    experiment; only after the test ends is the winning variant applied.}
-    \label{fig:ab_split}
-\end{figure}
-
-% \subsection{Statistical Power at Low Base Rates}
-% \label{sec:bg_power}
-
-% Whether a comparison can detect a given difference is determined before any data is collected. For two proportions $p_1$ and $p_2$ compared at significance level $\alpha$ with power $1 - \beta$, the required sample size per group is
-% \begin{equation}
-%     n \;=\;
-%     \frac{\bigl(z_{1-\alpha/2} + z_{1-\beta}\bigr)^{2}
-%           \bigl[p_1(1-p_1) + p_2(1-p_2)\bigr]}
-%          {(p_2 - p_1)^{2}} .
-%     \label{eq:power}
-% \end{equation}
-% The denominator is the square of an \emph{absolute} difference. The denominator is the square of an \emph{absolute} difference. At low base rates that difference is small even when the relative difference is large, so the required sample size grows in inverse proportion to the base rate. This relation governs the design of the study and is evaluated for the present setting in Chapter~\ref{chap:methodology}.
-
 \section{Bayesian Inference}
+Suppose we want to estimate the chance that a business owner claims a profile within seven days of an invitation. Before seeing a new batch of outcomes, the model assigns more weight to some claim rates than to others. This starting distribution is the \emph{prior}. The \emph{likelihood} measures how well each possible rate explains the claims we observe. Bayes' theorem combines the two to produce the \emph{posterior}, our updated distribution over claim rates.
 
-Bayesian inference provides a probabilistic framework for updating beliefs based on observed data~\cite{scott2010modern}. Rather than treating campaign performance as a fixed unknown quantity estimated from a single batch, Bayesian methods maintain a probability distribution over possible performance values and update it continuously as new observations arrive. This makes Bayesian inference particularly suitable for online settings where decisions must be made before all data is collected.
+For the pilot, the update needs two counts: the number of claims and the number of invitations whose seven-day window ended without a claim. A \emph{beta distribution} represents uncertainty about the claim rate using two positive numbers. For example, start with $\mathrm{Beta}(1,199)$, whose mean is $1/200=0.50\%$. If 3 of the next 400 owners claim, add 3 to the first number and 397 to the second. The result is $\mathrm{Beta}(4,596)$. Its mean, $4/600\approx0.67\%$, is the forecast for the next comparable invitation. The curve in Figure~\ref{fig:papchapterbeta} shows how much weight the model gives to rates around that estimate.
 
-Bayesian inference is based on Bayes' theorem:
-\begin{equation}
-    \underbrace{P(\theta \mid D)}_{\text{posterior}}
-    \propto
-    \underbrace{P(D \mid \theta)}_{\text{likelihood}} \cdot
-    \underbrace{P(\theta)}_{\text{prior}},
-\end{equation}
-where the prior encodes the belief about the unknown quantity $\theta$ before observing data $D$, and the posterior is the updated belief afterwards. In this thesis, $\theta$ is a click probability, modeled with a $\mathrm{Beta}(\alpha,\beta)$ distribution whose parameters count observed successes and failures; a belief update therefore reduces to counting. For example, starting from the uninformative prior $\mathrm{Beta}(1,1)$ and observing 3 clicks in 10 sends yields the posterior $\mathrm{Beta}(4,8)$ with mean $4/12 \approx 0.33$ (Figure~\ref{fig:beta_update}).
-
-\begin{figure}[htbp]
-    \centering
-    \begin{tikzpicture}[scale=0.9]
-        \draw[->] (0,0) -- (6,0) node[right] {click probability $\theta$};
-        \draw[->] (0,0) -- (0,3.4) node[above] {density};
-        \draw[thick, dashed] (0,1) -- (5.5,1);
-        \draw[thick] (0.5,0.4) .. controls (1.3,1.8) and (2.2,2.8) .. (3.2,1.4)
-                    .. controls (3.7,1.0) and (4.3,0.7) .. (5.0,0.3);
-        \node[anchor=south west] at (4.0,1.05) {prior $\mathrm{Beta}(1,1)$};
-        \node[anchor=south west] at (2.2,2.85) {posterior $\mathrm{Beta}(4,8)$};
-    \end{tikzpicture}
-    \caption{Belief update in the worked example: observing 3 clicks out of 10 sends
-    turns a flat prior into a posterior concentrated around $\theta \approx 0.33$.}
-    \label{fig:beta_update}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=3cm,y=1.35cm,font=\small]
+\draw[->] (0,0)--(3.15,0) node[below left,yshift=-10pt]{Claim probability (\%)};
+\draw[->] (0,0)--(0,2.2) node[above right]{Probability density per percentage point};
+\foreach \x in {0,0.5,1,1.5,2,2.5,3} \draw (\x,0)--(\x,-.04) node[below]{\x};
+\foreach \y in {0.5,1,1.5,2} \draw (0,\y)--(-.02,\y) node[left]{\y};
+\draw[dashed,thick,ink] plot coordinates {(0.000,1.99000) (0.020,1.91273) (0.040,1.83844) (0.060,1.76703) (0.080,1.69837) (0.100,1.63237) (0.120,1.56893) (0.140,1.50793) (0.160,1.44930) (0.180,1.39294) (0.200,1.33875) (0.220,1.28667) (0.240,1.23660) (0.260,1.18847) (0.280,1.14220) (0.300,1.09773) (0.320,1.05498) (0.340,1.01388) (0.360,0.97438) (0.380,0.93641) (0.400,0.89992) (0.420,0.86483) (0.440,0.83111) (0.460,0.79870) (0.480,0.76755) (0.500,0.73760) (0.520,0.70882) (0.540,0.68116) (0.560,0.65457) (0.580,0.62901) (0.600,0.60445) (0.620,0.58084) (0.640,0.55814) (0.660,0.53633) (0.680,0.51537) (0.700,0.49523) (0.720,0.47586) (0.740,0.45726) (0.760,0.43937) (0.780,0.42218) (0.800,0.40566) (0.820,0.38979) (0.840,0.37453) (0.860,0.35986) (0.880,0.34577) (0.900,0.33223) (0.920,0.31921) (0.940,0.30671) (0.960,0.29469) (0.980,0.28313) (1.000,0.27203) (1.020,0.26137) (1.040,0.25111) (1.060,0.24126) (1.080,0.23180) (1.100,0.22270) (1.120,0.21396) (1.140,0.20556) (1.160,0.19749) (1.180,0.18973) (1.200,0.18228) (1.220,0.17511) (1.240,0.16823) (1.260,0.16162) (1.280,0.15526) (1.300,0.14916) (1.320,0.14329) (1.340,0.13766) (1.360,0.13224) (1.380,0.12703) (1.400,0.12203) (1.420,0.11723) (1.440,0.11261) (1.460,0.10818) (1.480,0.10392) (1.500,0.09982) (1.520,0.09589) (1.540,0.09211) (1.560,0.08848) (1.580,0.08499) (1.600,0.08164) (1.620,0.07842) (1.640,0.07532) (1.660,0.07235) (1.680,0.06949) (1.700,0.06675) (1.720,0.06411) (1.740,0.06158) (1.760,0.05915) (1.780,0.05681) (1.800,0.05457) (1.820,0.05241) (1.840,0.05034) (1.860,0.04835) (1.880,0.04644) (1.900,0.04460) (1.920,0.04283) (1.940,0.04114) (1.960,0.03951) (1.980,0.03795) (2.000,0.03644) (2.020,0.03500) (2.040,0.03361) (2.060,0.03228) (2.080,0.03100) (2.100,0.02977) (2.120,0.02859) (2.140,0.02746) (2.160,0.02637) (2.180,0.02532) (2.200,0.02432) (2.220,0.02335) (2.240,0.02243) (2.260,0.02154) (2.280,0.02068) (2.300,0.01986) (2.320,0.01907) (2.340,0.01831) (2.360,0.01759) (2.380,0.01689) (2.400,0.01622) (2.420,0.01557) (2.440,0.01495) (2.460,0.01436) (2.480,0.01378) (2.500,0.01324) (2.520,0.01271) (2.540,0.01220) (2.560,0.01172) (2.580,0.01125) (2.600,0.01080) (2.620,0.01037) (2.640,0.00996) (2.660,0.00956) (2.680,0.00918) (2.700,0.00881) (2.720,0.00846) (2.740,0.00813) (2.760,0.00780) (2.780,0.00749) (2.800,0.00719) (2.820,0.00690) (2.840,0.00663) (2.860,0.00636) (2.880,0.00611) (2.900,0.00586) (2.920,0.00563) (2.940,0.00541) (2.960,0.00519) (2.980,0.00498) (3.000,0.00478)};
+\draw[very thick,sea] plot coordinates {(0.000,0.00000) (0.020,0.00151) (0.040,0.01072) (0.060,0.03210) (0.080,0.06756) (0.100,0.11713) (0.120,0.17967) (0.140,0.25326) (0.160,0.33557) (0.180,0.42410) (0.200,0.51637) (0.220,0.61003) (0.240,0.70293) (0.260,0.79321) (0.280,0.87927) (0.300,0.95980) (0.320,1.03377) (0.340,1.10042) (0.360,1.15922) (0.380,1.20987) (0.400,1.25223) (0.420,1.28635) (0.440,1.31239) (0.460,1.33065) (0.480,1.34150) (0.500,1.34537) (0.520,1.34275) (0.540,1.33416) (0.560,1.32016) (0.580,1.30127) (0.600,1.27806) (0.620,1.25104) (0.640,1.22076) (0.660,1.18769) (0.680,1.15230) (0.700,1.11505) (0.720,1.07633) (0.740,1.03653) (0.760,0.99600) (0.780,0.95503) (0.800,0.91393) (0.820,0.87293) (0.840,0.83227) (0.860,0.79213) (0.880,0.75269) (0.900,0.71408) (0.920,0.67644) (0.940,0.63986) (0.960,0.60442) (0.980,0.57018) (1.000,0.53720) (1.020,0.50551) (1.040,0.47513) (1.060,0.44607) (1.080,0.41832) (1.100,0.39189) (1.120,0.36676) (1.140,0.34290) (1.160,0.32029) (1.180,0.29890) (1.200,0.27869) (1.220,0.25962) (1.240,0.24166) (1.260,0.22476) (1.280,0.20888) (1.300,0.19397) (1.320,0.17999) (1.340,0.16691) (1.360,0.15466) (1.380,0.14322) (1.400,0.13254) (1.420,0.12258) (1.440,0.11329) (1.460,0.10465) (1.480,0.09661) (1.500,0.08913) (1.520,0.08219) (1.540,0.07575) (1.560,0.06977) (1.580,0.06423) (1.600,0.05911) (1.620,0.05436) (1.640,0.04997) (1.660,0.04592) (1.680,0.04217) (1.700,0.03872) (1.720,0.03553) (1.740,0.03258) (1.760,0.02987) (1.780,0.02738) (1.800,0.02508) (1.820,0.02297) (1.840,0.02102) (1.860,0.01924) (1.880,0.01760) (1.900,0.01609) (1.920,0.01471) (1.940,0.01344) (1.960,0.01227) (1.980,0.01121) (2.000,0.01023) (2.020,0.00933) (2.040,0.00851) (2.060,0.00776) (2.080,0.00708) (2.100,0.00645) (2.120,0.00588) (2.140,0.00535) (2.160,0.00487) (2.180,0.00444) (2.200,0.00404) (2.220,0.00367) (2.240,0.00334) (2.260,0.00304) (2.280,0.00276) (2.300,0.00251) (2.320,0.00228) (2.340,0.00207) (2.360,0.00188) (2.380,0.00171) (2.400,0.00155) (2.420,0.00141) (2.440,0.00128) (2.460,0.00116) (2.480,0.00105) (2.500,0.00095) (2.520,0.00086) (2.540,0.00078) (2.560,0.00071) (2.580,0.00064) (2.600,0.00058) (2.620,0.00053) (2.640,0.00048) (2.660,0.00043) (2.680,0.00039) (2.700,0.00035) (2.720,0.00032) (2.740,0.00029) (2.760,0.00026) (2.780,0.00024) (2.800,0.00021) (2.820,0.00019) (2.840,0.00017) (2.860,0.00016) (2.880,0.00014) (2.900,0.00013) (2.920,0.00012) (2.940,0.00011) (2.960,0.00009) (2.980,0.00009) (3.000,0.00008)};
+\node[anchor=west,text=ink] at (1.32,1.72){Dashed: prior Beta$(1,199)$};
+\node[anchor=west,text=sea] at (1.32,1.44){Solid: posterior Beta$(4,596)$};
+\end{tikzpicture}
+\caption{\label{fig:papchapterbeta}Illustrative Bayesian update after three claims in 400 invitations. The mean increases from 0.50\% to 0.67\%. The area under each curve between two rates gives the probability assigned to that interval.}
 \end{figure}
 
-\section{Multi-Armed Bandits}
-\label{sec:bg_mab}
+\section{Learning from several inputs}
+A \emph{feature} is an input the model can use at the time of a decision. Industry, location and earlier clicks describe the recipient. The proposed message, send time and position in the email sequence describe an action. For instance, for an owner who received an invitation and clicked yesterday, one possible action is to send a short first reminder tomorrow morning.
 
-The multi-armed bandit problem models sequential decision-making under uncertainty~\cite{auer2002finite}. It is defined by a set of $K$ \emph{arms} (candidate actions, e.g., email variants) $\mathcal{A} = \{1, \dots, K\}$, each with an unknown expected reward $\mu_a$; at each round $t$, the learner selects one arm $a_t$ and observes only the reward of that arm. The goal is to maximize cumulative reward over time by balancing the need to test uncertain arms (exploration) against the need to favor arms already known to perform well (exploitation). Bandit algorithms address this trade-off algorithmically, making them a natural replacement for A/B testing in dynamic optimization settings.
-
-Bandit algorithms are compared by their \emph{regret}, the cumulative reward lost relative to always playing the best arm $a^{*} = \arg\max_a \mu_a$:
-\begin{equation}
-    R(T) \;=\; T \mu_{a^{*}} \;-\; \mathbb{E}\!\left[\sum_{t=1}^{T} \mu_{a_t}\right];
-    \label{eq:regret}
-\end{equation}
-lower regret means faster convergence to the optimal arm.
-
-\section{Thompson Sampling}
-
-Thompson Sampling is a Bayesian approach to the multi-armed bandit problem~\cite{chapelle2011empirical}, shown in Algorithm~\ref{alg:thompson}. At each decision point, it samples a reward estimate from the current posterior distribution of each arm and selects the arm with the highest sampled value. This naturally balances exploration and exploitation: arms with high uncertainty are explored more often because their samples are more variable, while arms with well-established high performance are exploited more consistently. Empirically, Thompson Sampling converges faster than alternatives such as epsilon-greedy or UCB strategies~\cite{chapelle2011empirical}.
-
-\begin{algorithm}[htbp]
-\caption{Thompson Sampling with Beta--Bernoulli posteriors}
-\label{alg:thompson}
-\begin{algorithmic}[1]
-\State Initialize $\alpha_a \gets 1$, $\beta_a \gets 1$ for every arm $a \in \{1,\dots,K\}$
-\For{round $t = 1, 2, \dots, T$}
-    \State Sample $\tilde{\theta}_a \sim \mathrm{Beta}(\alpha_a, \beta_a)$ for each arm $a$
-    \State Play arm $a_t \gets \arg\max_a \tilde{\theta}_a$ \Comment{send this email variant}
-    \State Observe reward $r_t \in \{0, 1\}$ \Comment{click or no click}
-    \State $\alpha_{a_t} \gets \alpha_{a_t} + r_t$; \quad $\beta_{a_t} \gets \beta_{a_t} + (1 - r_t)$
-\EndFor
-\end{algorithmic}
-\end{algorithm}
-
-Two properties matter later. The probability that the algorithm selects arm $a$ equals the posterior probability that $a$ is optimal,
-\begin{equation}
-    \pi(a) \;=\; \Pr\bigl[\theta_a = \max\nolimits_{a'} \theta_{a'}\bigr],
-    \label{eq:ts_propensity}
-\end{equation}
-which can be computed and recorded, and is the logged assignment probability required by Section~\ref{sec:bg_ope}. And because allocation depends on observed outcomes, the resulting data is not an unbiased sample: arms abandoned early stop accumulating evidence. Adaptive allocation improves reward at the cost of the inferential guarantee a fixed split provides~\cite{villar2015multi}.
-
-\section{Batched Bandits}
-\label{sec:bg_batched}
-
-The formulation above assumes the posterior is updated after every round, which commercial email violates: messages are dispatched in batches of thousands with no feedback available within a batch. The appropriate model is the \emph{batched bandit}, in which the horizon is partitioned into batches and the policy may update only at batch boundaries~\cite{perchet2016batched}. Within a batch the posterior is frozen, so the allocation is a fixed probability distribution over arms. Perchet et al.~\cite{perchet2016batched} show that the regret penalty from batching is modest provided the number of batches grows appropriately with the horizon, which makes batch size a design parameter with a measurable cost rather than a limitation.
+The pilot groups initial invitations by send time, email language and regional setting, or both. Grouping by both allows an \emph{interaction}: the difference between morning and afternoon claim rates may depend on the language setting. Adding industry and sequence stage would create more groups, some with very few claims. A proposed extension uses \emph{partial pooling}, which lets related groups share evidence. For example, the estimate for restaurants in one city can draw on invitations to restaurants elsewhere while still reflecting that city's own observations.
 
 \section{Delayed Feedback}
-\label{sec:bg_delay}
+An invitation sent on Monday can lead to a claim on Friday. On Wednesday its seven-day outcome is still unknown. This delay between a decision and its observed outcome is called \emph{delayed feedback}. The pilot waits until the full seven days have passed before using an invitation for training. When testing predictions on later invitations, it uses only outcomes that would already have been known when those predictions were made.
 
-When a conversion may arrive days after the message that caused it, the reward is no longer observed before the next decision. Joulani et al.~\cite{joulani2013online} show that delay inflates regret in a way depending on the expected delay, and Chapelle~\cite{chapelle2014modeling} treats the form the problem takes in advertising. The implementation detail that matters here is the treatment of outcomes that have not yet arrived: a send whose observation window has not closed is \emph{pending}, neither a success nor a failure, and counting it as a failure biases every posterior mean downward. Admitting a send only once its window has closed introduces a lag between sending and learning. A second consequence is that the measured rate depends on the window, since a conversion arriving after it closes is recorded as a failure, so the window must be fixed in advance and reported.
+\section{Time, selection and the meaning of a comparison}
+Suppose owners who previously clicked receive a short reminder, while other owners receive a longer explanation. If more owners in the first group claim, earlier interest could explain the difference. This is \emph{confounding}: earlier clicks influenced which message owners received and may also predict whether they claim. Comparing the messages within each group requires \emph{overlap}, meaning that similar owners received both kinds of message across the records.
 
-\section{Contextual Bandits}
-
-Contextual bandits extend the multi-armed bandit framework by conditioning decisions on observable features of the current user or environment, referred to as the context~\cite{li2010contextual}. In email marketing, context may include device type, geographic region, time of day, or past engagement behavior. This allows the algorithm to learn different optimal actions for different user profiles, enabling personalization rather than applying a single winning variant to all recipients.
-
-\section{Reinforcement Learning}
-\label{sec:bg_rl}
-
-Reinforcement Learning (RL) provides a general framework for sequential decision-making in which an agent learns to maximize long-term cumulative reward through repeated interaction with an environment~\cite{sutton2018reinforcement}, modeled as a Markov Decision Process $\mathcal{M} = (\mathcal{S}, \mathcal{A}, P, R, \gamma)$ with states $\mathcal{S}$, actions $\mathcal{A}$, transition probabilities $P$, rewards $R$, and discount factor $\gamma$ (Figure~\ref{fig:rl_loop}). A bandit is the special case of an MDP with a single state, in which every decision is independent and only the immediate reward matters. Full RL is required when actions change the state and thereby affect future rewards --- as in email drip campaigns, where the response to an earlier message changes the recipient's state and should influence the design of later ones.
-
-\begin{figure}[htbp]
-    \centering
-    \begin{tikzpicture}[
-        box/.style={rectangle, draw, rounded corners=3pt, fill=gray!10,
-                    text width=3.2cm, align=center, minimum height=1.0cm, font=\small},
-        arr/.style={->, thick, >=stealth}
-    ]
-        \node[box] (agent) {Agent \\ (policy $\pi$)};
-        \node[box, right=3.6cm of agent] (env) {Environment \\ (recipient journey)};
-        \draw[arr] (agent.north east) to[bend left=18]
-            node[above, font=\small]{action $a_t$} (env.north west);
-        \draw[arr] (env.south west) to[bend left=18]
-            node[below, font=\small]{reward $r_t$, next state $s_{t+1}$} (agent.south east);
-    \end{tikzpicture}
-    \caption{Reinforcement learning loop. A bandit follows the same loop but without a
-    state: each round is independent.}
-    \label{fig:rl_loop}
-\end{figure}
-
-\section{Off-Policy Evaluation}
-\label{sec:bg_ope}
-
-A field experiment runs one policy, yet the useful question is often how a \emph{different} policy would have performed. Off-policy evaluation estimates the value of a target policy $\pi$ from data generated by a logging policy $\pi_0$, provided $\pi_0$ is stochastic and its action probabilities were recorded. Given logged tuples $(x_i, a_i, r_i, \pi_0(a_i \mid x_i))$ of context, action, reward and probability, the inverse propensity scoring estimator is
-\begin{equation}
-    \hat{V}_{\mathrm{IPS}}(\pi)
-    \;=\;
-    \frac{1}{n} \sum_{i=1}^{n}
-    \frac{\pi(a_i \mid x_i)}{\pi_0(a_i \mid x_i)} \, r_i ,
-    \label{eq:ips}
-\end{equation}
-unbiased provided $\pi_0(a \mid x) > 0$ wherever $\pi(a \mid x) > 0$, with variance growing in the ratio of the two probabilities. The doubly robust estimator of Dud\'ik et al.~\cite{dudik2011doubly} reduces that variance by combining IPS with a learned reward model, and Li et al.~\cite{li2011unbiased} give an unbiased replay method for uniformly logged data. These estimators are what allow policies that were never deployed to be assessed on the data of one field run.
-
-\section{Evaluation Metrics}
-\label{sec:bg_metrics}
-
-The primary outcome of this thesis is a completed conversion, defined as a claim recorded within a fixed observation window of $W$ days after the invitation was sent. With $n_{\mathrm{sent}}$ invitations dispatched and $n_{\mathrm{conv}}^{(W)}$ of them followed by a claim inside the window, the primary metric is
-\begin{equation}
-    \text{conversion rate} \;=\; \frac{n_{\mathrm{conv}}^{(W)}}{n_{\mathrm{sent}}} .
-    \label{eq:conversion_rate}
-\end{equation}
-The denominator is the number of messages sent, not the number opened or clicked. An allocation policy controls which message is sent and nothing downstream of it, so the metric it is judged on should share the denominator of the decision it makes. Conditioning on an open would additionally condition on an event the variant under test itself influences, and open tracking is in any case contaminated by automated image prefetching in modern mail clients.
-
-Where engagement metrics are reported, primarily in the discussion of transfer to marketing campaigns, the standard definitions are used, with $n_{\mathrm{del}}$ delivered messages, $n_{\mathrm{open}}$ opened, and $n_{\mathrm{click}}$ containing a click:
-\begin{align}
-    \text{open rate} &= \frac{n_{\mathrm{open}}}{n_{\mathrm{del}}}, &
-    \text{click-through rate (CTR)} &= \frac{n_{\mathrm{click}}}{n_{\mathrm{del}}} .
-\end{align}
-In addition, the adaptive methods are compared on convergence speed using the cumulative regret of Equation~\eqref{eq:regret}, on \emph{allocation share}, the fraction of the horizon given to each variant, and on \emph{decision reliability}, whether the policy finished favouring the truly better variant. All simulated quantities are reported as means with confidence intervals over repeated runs with paired seeds; single-run figures are not reported, because at the base rates considered here the sampling noise of one run exceeds the effects under study.
-
-\section{Comparison of the Methods}
-\label{sec:bg_comparison}
-
-Table~\ref{tab:method_comparison} summarizes the four methods along the dimensions relevant to this thesis.
-
-\begin{table}[htbp]
-    \centering
-    \caption{Comparison of the four optimization methods evaluated in this thesis.}
-    \label{tab:method_comparison}
-    \small
-    \begin{tabular}{lcccc}
-        \toprule
-        Property & A/B testing & Thompson Sampling & Contextual bandit & RL \\
-        \midrule
-        Adapts during experiment      & no  & yes & yes & yes \\
-        Uses user context             & no  & no  & yes & yes \\
-        Personalized decisions        & no  & no  & yes & yes \\
-        Models multi-step sequences   & no  & no  & no  & yes \\
-        Unbiased rate estimates       & yes & no  & no  & no  \\
-        Valid significance test       & yes & no  & no  & no  \\
-        Supports off-policy evaluation & yes & yes & yes & limited \\
-        Data requirement              & low & low & medium & high \\
-        Implementation complexity     & low & low & medium & high \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-The two rows on unbiasedness make explicit a point often left implicit: A/B testing is not simply the weaker alternative to be superseded. It is the only method in the table that yields estimates and tests with guarantees, which is why the field design of Chapter~\ref{chap:methodology} retains it as a concurrent stream rather than treating adaptive allocation as its replacement.
+Sequence stage also changes who is available for comparison. Owners who claim after the first invitation leave the group eligible for a reminder. The profiles still unclaimed and under observation form the \emph{risk set}. To compare reminder strategies, the proposed field experiment starts with the same eligible group, assigns each profile to a strategy at random and counts claims by a common deadline.

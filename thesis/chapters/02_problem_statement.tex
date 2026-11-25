@@ -1,57 +1,35 @@
 \chapter{Problem Statement and Research Objectives}
-\label{chap:problem_statement}
+\section{Learning from rare and delayed outcomes}
+Decisions regarding content structure, personalisation, audience selection and delivery timing depend on what is known when an invitation is scheduled. Three conditions in particular affect what can be learned. Only a small fraction of recipients claim, so dividing the data into many groups leaves some with few observed claims. The outcome arrives late, because a profile may be claimed days after the invitation is sent. And invitations are dispatched in batches, meaning groups processed together, so some outcomes from the previous batch may still be unknown.
 
-Many organizations continue to rely on manual approaches and static A/B testing when designing email marketing campaigns. Decisions regarding subject lines, content structure, personalization, audience segmentation, and delivery timing are often based on intuition or limited experimentation rather than adaptive, data-driven optimization.
+The number of combinations grows multiplicatively: four send windows, three sequence stages and five markets already define sixty groups. Adding industry divides them further. Methods that describe combinations by shared features can share evidence between them. The question is how much predictive information these features contribute on future invitations, and which sending decisions they can support.
 
-As customer datasets grow and user behavior becomes increasingly dynamic, this approach faces several challenges:
+\section{What is being predicted?}
+The \emph{unit of analysis} is the entity counted once in a comparison. For a campaign-wide comparison it is one business profile. Counting emails instead would give a business receiving several reminders greater weight than one that claimed after the initial invitation. A profile is \emph{eligible} at a decision time if it is still unclaimed and meets the rules for the proposed contact. A reminder decision, for example, requires a previous invitation. A \emph{cohort} is a set of profiles selected by the same eligibility rules during a specified period.
 
-\begin{itemize}
-    \item Static A/B tests are slow to converge and waste traffic on underperforming variants, since the equal split is maintained for the entire experiment window regardless of interim results~\cite{schwartz2017customer, kohavi2009controlled}.
-    \item They offer no personalization: the same winning variant is applied to all recipients regardless of their profile~\cite{li2010contextual}.
-    \item They optimize one parameter at a time; testing multiple elements simultaneously requires a full-factorial design whose number of variants grows multiplicatively, making it impractical at typical email traffic volumes~\cite{kohavi2009controlled}. Adaptive allocation alone does not remove this constraint, since it still treats each combination as a separate alternative; only methods that describe variants by their features, and can therefore share evidence between combinations, address it directly. \item They cannot react to behavioral drift or seasonal changes, because the winner is fixed once the experiment ends~\cite{wan2023bayesian, singh2023maximize}.
-\end{itemize}
+For profile $i$, let $t_i$ be the start of observation, $H$ its planned length and $C_i$ the time of the first completed claim. For a historical forecast after an invitation, $t_i$ is the recorded send time. For a comparison between sending now and sending later, it is the time at which the profile is assigned to a schedule. Starting each clock at the eventual send would omit claims made while the later group waited.
 
-AI-based adaptive methods --- specifically Bayesian bandits, contextual bandits, and reinforcement learning --- address these limitations by updating decisions continuously as new data arrives, and simulation studies regularly report substantial gains for them. What remains unclear is whether those gains survive the conditions of an operational deployment. Three such conditions apply to the campaign studied in this thesis. Only a small fraction of recipients convert, so a whole campaign produces few conversions to learn from. The outcome arrives late, because a profile may be claimed days after the invitation is sent. And invitations are dispatched in batches, so each batch must be allocated using information that is already somewhat out of date.
+A \emph{label} is the recorded answer a model is trained to predict. For a completely observed period define
+\[
+Y_i(H)=
+\begin{cases}
+1 & \text{if a first claim occurs in }(t_i,t_i+H],\\
+0 & \text{otherwise.}
+\end{cases}
+\qquad
+\widehat r(H)=\frac{1}{N}\sum_{i=1}^{N}Y_i(H).
+\]
+The interval excludes its starting instant and includes its deadline. Here $N$ counts eligible profiles with complete observation and $\widehat r(H)$ is their claim rate. For example, a business observed for only two days still has an unknown seven-day label if it has yet to claim.
 
-Together these conditions raise a prior question: what can a field experiment on this campaign establish at all? Whether an adaptive method can be shown to outperform a fixed split depends on how the additional conversions it is expected to earn compare with the normal variation between one run of a campaign and the next. That comparison is not fixed. It improves with the total number of conversions observed and with the size of the difference between the variants, and either may turn out to be large enough or not. If the expected gain is comfortably larger than the variation, a conventional superiority test is appropriate. If it is smaller, such a test is inconclusive by construction and would produce no finding independent of how the variants happened to perform.
+\section{What decision should the model support?}
+Let $x$ describe recipient context and history available at the decision, and $a$ an allowed action. Write $p(x,a)$ for the estimated probability of a claim within $H$ among comparable historical profiles observed with action $a$. A \emph{policy} $\pi$ is a decision rule that assigns an action $\pi(x)$ to each eligible situation. One policy might choose a reminder slot from the business's locale and its time since the previous send.
 
-Which of these holds for the campaign studied here is not assumed in this thesis but determined, by simulation, before the field experiment is designed (Chapter~\ref{chap:methodology}). The design follows from the answer. Because the outcome of that determination cannot be known in advance, the field experiment is additionally directed at the simulation itself: predictions are derived from the simulator and recorded before the campaign runs, and the field results are used to judge whether those predictions were correct. This yields a result whichever way the prior question is resolved and whatever the variants turn out to do.
+The objective is to increase claims among the same eligible population under the same limits on the number of contacts. Selecting only businesses already likely to claim could increase the reported rate simply by changing who is counted.
 
-The field experiment deliberately varies a single design element. This is a scoping decision rather than a concession to the limitation above: the invitation message is nearly identical on every send, so changing one element in isolation keeps the comparison clean, and the field run is directed at whether the simulation predicts what happens rather than at how many elements can be optimized at once. The multi-element case is examined in simulation, where additional variants cost nothing but computation.
-
-\vspace{1.0cm}
-
-\noindent The main research question of this thesis is:
-
-\begin{quote}
-\textit{To what extent can adaptive allocation methods outperform classical A/B
-testing in email campaigns where conversions are rare, outcomes arrive after a
-delay, and sending happens in batches --- and does a simulation of those
-conditions predict what is observed in the field?}
-\end{quote}
-
-\noindent It is addressed through three subordinate questions:
-
+\section{Research objectives}
 \begin{enumerate}
-    \item How do a fixed random split, Thompson Sampling, a contextual bandit, and
-    reinforcement learning compare under these conditions in terms of conversions
-    gained, speed of convergence, and how reliably each identifies the better
-    variant?
-    \item What can a field experiment on this campaign establish at the volume
-    available, and what does that imply for its design?
-    \item How closely do the field results match the predictions recorded before
-    the campaign was run?
+\item \textbf{Identify informative combinations.} How does the observed probability of claiming vary with recipient context, prior engagement and campaign actions where these inputs are recorded? Report how many profiles and claims support each comparison and how uncertain the estimate is.
+\item \textbf{Test predictions on later recipients.} Does combining inputs give more accurate probabilities than using the overall rate or a single input? Fit each forecast using earlier completed outcomes and evaluate it on later profiles.
+\item \textbf{Evaluate the decision.} Would a policy using several inputs produce more claims than ordinary scheduling? Specify an experiment that assigns eligible profiles by chance to the policies and measures the difference in claims per thousand profiles.
 \end{enumerate}
-
-\vspace{0.5cm}
-
-\noindent This leads to the following specific research objectives:
-
-\begin{enumerate}
-    \item Build a simulator of the campaign that reproduces its three defining conditions: a low conversion rate, an outcome that arrives after a delay, and sending in batches.
-    \item Implement the allocation methods to be compared --- a fixed random split as used in classical A/B testing, Thompson Sampling, a contextual bandit, and reinforcement learning --- and compare them within the simulator on conversions gained, speed of convergence, and how reliably each identifies the better variant.
-    \item Use the simulator to determine what a field experiment on this campaign can establish at the volume available, and to choose its design: how many variants to test, how large each batch should be, and what share of recipients to reserve for the control group.
-    \item Record the predictions of the simulator in writing, together with the primary metric and the analysis plan, before any field data exists.
-    \item Run the field experiment on the invitation campaign, with the fixed random split as a control group running alongside the adaptive method in every batch, logging for every message both the variant sent and the probability with which it was chosen.
-    \item Compare the field results against the recorded predictions, estimate the performance of each variant from the control group, and use the logged probabilities to assess on the same data how the methods that were not deployed --- in particular the contextual ones --- would have performed.
-\end{enumerate}
+These objectives permit different answers. Industry may predict which businesses are likely to claim while providing little evidence that they benefit from different schedules. A useful policy needs an action that improves the outcome for some eligible recipients.

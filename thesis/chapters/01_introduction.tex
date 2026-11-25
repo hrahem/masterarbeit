@@ -1,86 +1,50 @@
 \chapter{Introduction}
-\label{chap:introduction}
+Digital marketing has become an important communication channel for modern businesses. Among the available marketing methods, email campaigns provide direct communication with customers and can deliver personalised content. Companies use email campaigns for customer engagement, product promotion, newsletters, retention strategies and advertising.
 
-Digital marketing has become one of the most important communication channels for modern businesses. Among the available marketing methods, email campaigns remain highly effective due to their direct communication with customers and their ability to deliver personalized content. Companies use email campaigns for customer engagement, product promotion, newsletters, retention strategies, and advertising.
+However, designing effective email campaigns is a complex and data-intensive task. Decisions about the target audience, timing of delivery, content structure and sequence of messages depend on one another. For instance, a reminder sent three days after an invitation reaches owners who have had less time to respond than those receiving it after ten days. Comparing the two groups therefore requires a precise description of who was eligible at each decision.
 
-However, designing effective email campaigns is a complex and data-intensive task. Marketing teams must determine several important factors such as the email subject line, personalization strategy, target audience segmentation, timing of delivery, and content structure. Traditional approaches mainly rely on manual experimentation, intuition, and A/B testing. Although these methods can provide useful insights, they are often time-consuming and limited in scalability when dealing with large datasets and continuously changing customer behavior.
+Machine learning, a field of artificial intelligence (AI), uses observed examples to learn a rule for prediction or decision-making. Machine learning algorithms can analyse historical campaign data and discover patterns related to recipient behaviour. Here the computational task is to estimate the probability of a specific event for a particular recipient and sending decision.
 
-Recent advancements in Artificial Intelligence (AI) and Data Mining provide new opportunities for improving email campaign analysis and optimization. Machine learning algorithms can analyze historical campaign data and discover patterns related to customer engagement and campaign performance. AI systems can also support decision-making by predicting campaign outcomes and evaluating different campaign configurations.
+An online directory can create an entry for a business before its owner takes over its management. A \emph{proactively created profile} (PAP) is such an entry, created by the platform in advance on behalf of the business. When an authorised representative completes the steps required to take control of it, the directory records a \emph{profile claim}. An invitation email gives the representative a route to that outcome. Opening the message, following its link and completing the claim are three distinct events. In this thesis, success means completing the claim.
 
-Although this topic has already been widely studied in the literature and in previous academic work, existing approaches typically optimize a single campaign parameter in isolation --- for example, predicting the open rate of a subject line before sending~\cite{paulo2022leveraging}, predicting the best send time per recipient~\cite{araujo2022send}, or allocating advertising budget across channels~\cite{schwartz2017customer, singh2023maximize}. Therefore, rather than proposing a completely new solution, this thesis builds upon existing research by analyzing and comparing different machine learning and data mining techniques in the context of email campaign optimization in order to evaluate their effectiveness and provide insights into their strengths and limitations for this application domain.
+Consider two decisions. For a business receiving its first invitation, the sender might choose between a morning and an afternoon send. For a business invited last week, the sender must first decide whether a reminder is appropriate. A recorded click on the earlier invitation may help inform the second decision. Once the owner has claimed, the reason for sending a reminder has disappeared.
 
-The goal of this thesis is to investigate how AI techniques can augment and optimize email campaign design. The research focuses on the application of Data Mining and Machine Learning methods to improve campaign effectiveness, personalization, performance prediction, and on establishing how far a simulated evaluation of those methods predicts what happens in practice.
+An \emph{email campaign} is a planned set of messages directed towards a defined outcome. Its \emph{sequence} is the order in which a recipient may receive those messages, for example an initial invitation followed by two reminders. At each decision, three kinds of information play different roles.
+\begin{description}
+\item[Recipient context] describes the business before a decision. Examples include industry, location and \emph{locale}, the language and regional setting used for communication.
+\item[Contact history] records what has already happened, including earlier sends and their dates. \emph{Engagement} means an observable recipient action, such as a click recorded before the current decision.
+\item[Campaign action] is a choice the sender can make. Examples include choosing a send time, selecting a message, delaying a reminder or ending the sequence.
+\end{description}
+A \emph{multi-parameter campaign} uses several inputs together to choose an action. A \emph{decision rule} specifies which action to take for each eligible situation. For example, it might use the business's locale and the time since its last invitation to choose a reminder slot.
 
-This thesis was carried out in collaboration with ProvenExpert, a platform on which businesses collect and publish customer reviews. The collaboration provides access to historical campaign data and, more importantly, the opportunity to run a field experiment on a live campaign rather than to analyse data collected for another purpose.
-\vspace{1.0cm}
+\section*{How an invitation becomes a training example}
+Suppose an unclaimed profile receives its first invitation on Monday at 10:00. The question for the model is simple: how likely is the owner to claim this profile within the next seven days? At the moment the email is sent, the system can record the profile's locale, the send time and the fact that this is the first invitation. Each recorded input used for prediction is called a \emph{feature}. The owner's response is still unknown.
 
-\section*{Standard Email Campaign Workflow}
-
-A standard email marketing campaign follows a structured sequence of steps, illustrated in
-Figure~\ref{fig:email_workflow}. The process begins with goal setting and audience
-definition, followed by content design, where the specific email elements --- subject
-line, body layout, call-to-action button, and imagery --- are defined. Once variants are
-created, they are distributed to recipients and their performance is tracked using engagement
-metrics such as open rate, click-through rate or, where the campaign targets a
-specific action, the conversion rate itself. The results are then
-analyzed and fed back into the next iteration of the campaign.
+The seven days following the send form the \emph{observation window}, the period during which a completed claim counts towards this prediction. Suppose the owner clicks the link on Wednesday and takes over the profile on Friday. The click records an interaction. Friday's claim determines the \emph{label}, the answer attached to this example: one for a completed claim within the window, zero if the full window passes without one. Figure~\ref{fig:claimworkflow} shows where each piece of information enters the record.
 
 \begin{figure}[htbp]
-    \centering
-    \begin{tikzpicture}[
-        node distance=1.1cm and 0.7cm,
-        box/.style={rectangle, draw, rounded corners=4pt, fill=gray!10,
-                    text width=2.7cm, align=center, minimum height=1.0cm, font=\small},
-        focus/.style={box, fill=blue!12, draw=blue!50!black, thick},
-        kdd/.style={font=\scriptsize\itshape, text=black!60, align=center},
-        arr/.style={->, thick, >=stealth},
-        adapt/.style={->, thick, >=stealth, dashed, blue!55!black, font=\scriptsize}
-    ]
-        \node[box] (goal)    {Goal \& Audience Definition};
-        \node[box, right=of goal] (design)  {Campaign Design (variants)};
-        \node[box, right=of design] (send)   {Campaign Execution};
-        \node[box, right=of send] (track)   {Performance Tracking};
-        \node[focus, below=of send] (analyze) {Analysis \& Optimization};
-
-        % KDD phase correspondence
-        \node[kdd, below=1mm of track.south, xshift=-7mm] {KDD: data selection \\ \& preprocessing};
-        \node[kdd, below=1mm of analyze.south] {KDD: data mining \\ \& evaluation};
-
-        % traditional (slow, per-campaign) loop
-        \draw[arr] (goal)    -- (design);
-        \draw[arr] (design)  -- (send);
-        \draw[arr] (send)    -- (track);
-        \draw[arr] ([xshift=10mm]track.south)   |- (analyze);
-        \draw[arr] (analyze.west) -| node[kdd, pos=0.28, below]
-            {next campaign iteration \\ (KDD: knowledge deployment)} (goal.south);
-
-        % adaptive loop introduced by this thesis
-        \draw[adapt] (track.north) to[bend right=28]
-            node[above] {adaptive optimization (this thesis): allocation updated \emph{between batches}}
-            (design.north);
-    \end{tikzpicture}
-    \caption{Email campaign workflow and its correspondence to the KDD process~\cite{fayyad1996kdd}.}
-    \label{fig:email_workflow}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily]
+\draw[thick,ink,->] (0,0)--(11.35,0);
+\foreach \x/\day in {0/Monday,3.15/Wednesday,6.3/Friday,10.5/Next Monday}{
+  \draw[fill=white,draw=ink,thick] (\x,0) circle (2.1pt);
+  \node[above,text=ink] at (\x,.12){\day};
+}
+\node[below,align=center] at (0,-.13){Invitation sent\\10:00};
+\node[below,align=center] at (3.15,-.13){Owner clicks\\the link};
+\node[below,align=center,text=sea] at (6.3,-.13){Owner claims\\the profile};
+\node[below,align=center] at (10.5,-.13){Window closes\\10:00};
+\draw[sea] (0,-1.18)--(0,-1.32)--(10.5,-1.32)--(10.5,-1.18);
+\node[below,text=sea] at (5.25,-1.35){Seven-day observation window};
+\end{tikzpicture}
+\caption{One initial invitation and its outcome. The Friday claim gives this profile a seven-day label of one.}
+\label{fig:claimworkflow}
 \end{figure}
 
-In traditional practice the highlighted optimization step runs only after the campaign window
-closes, along the solid loop of Figure~\ref{fig:email_workflow}, and is typically driven by
-the result of an A/B test. The key limitation of this workflow is that the step is passive: it
-evaluates the experiment only after a fixed campaign window closes, discards the traffic
-spent on underperforming variants, and produces a single winner applied uniformly to all
-future recipients. This thesis replaces it with adaptive methods that feed matured outcome
-data back into the allocation decision between successive batches, shown as the dashed loop.
+A \emph{training example} pairs the features recorded at sending with the label for the same profile. If the owner had clicked on Wednesday but claimed only after the following Monday at 10:00, those original features would be identical and the seven-day label would be zero. A claim on the deadline itself counts as one.
 
-\vspace{1.0cm}
+Across many such examples, the model uses the counts of claims and invitations under comparable sending conditions to update its estimate of claim probability. This is \emph{Bayesian updating}: an initial estimate and its uncertainty are revised using the observed outcomes. For a later invitation, the model uses the features available at sending to produce a probability. Once that invitation's window closes, its outcome can be used to check the forecast.
 
-The remainder of this thesis is organized as follows:
+The \emph{claim rate} is the fraction of eligible profiles that complete a claim within a stated period. Suppose afternoon invitations have a higher claim rate than morning invitations. If afternoon recipients also tended to have clicked an earlier message, two explanations fit the observation: the hour mattered, or those recipients were already more likely to claim. A prediction for a similar afternoon group can be accurate even when moving morning recipients into that slot would produce no additional claims.
 
-\begin{itemize}
-    \item Chapter~\ref{chap:problem_statement} defines the problem statement and the research objectives.
-    \item Chapter~\ref{chap:background} introduces the theoretical background: A/B testing, Bayesian inference, multi-armed and contextual bandits, delayed feedback, reinforcement learning, off-policy evaluation, and pre-registered experiment design.
-    \item Chapter~\ref{chap:related_work} reviews related work and positions this thesis within it.
-    \item Chapter~\ref{chap:methodology} describes the simulator, the design study derived from it, and the pre-registered field experiment.
-    \item Chapter~\ref{chap:evaluation} presents the field results, their comparison against the pre-registered predictions, and the off-policy evaluation.
-    \item Chapter~\ref{chap:conclusion} concludes the thesis and outlines the transfer of the method to marketing campaigns.
-\end{itemize}
-
+This distinction shapes the research question. How accurately can earlier invitations predict future claims, and under what conditions does acting on those predictions increase the number of claims? The link between the questions is a decision rule whose inputs, permitted actions and success measure can be specified before a message is sent.

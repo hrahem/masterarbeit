@@ -1,14 +1,15 @@
-\chapter*{Abstract}
-\addcontentsline{toc}{chapter}{Abstract}
-\label{chap:abstract}
+\addchap{Abstract}
 
-Email marketing remains one of the most cost-effective digital communication channels for businesses, yet campaign design continues to rely heavily on A/B testing --- a static, traffic-intensive method that is slow to adapt and incapable of personalizing decisions to individual recipients in real time. This thesis investigates whether AI-based adaptive optimization methods can systematically outperform traditional A/B testing in the context of email campaign design.
+Email campaigns provide a direct means of communication, but designing effective campaigns requires decisions that depend on several interacting factors. These include recipient characteristics, previous interactions, message content, sending time and the sequence of messages. This thesis investigates how Bayesian learning can use these factors together to support decisions that increase the rate of completed profile claims.
 
-We propose and evaluate a unified comparative framework covering four approaches: (1) classical A/B testing as a baseline, (2) Bayesian inference with Thompson Sampling, (3) contextual multi-armed bandits conditioned on user segment features, and (4) reinforcement learning applied to multi-step drip campaign sequences. The comparison is conducted using anonymized historical campaign data from ProvenExpert, a German B2B review platform, and evaluated across click-through rate, open rate, conversion rate, and convergence speed within user segments defined by device type, geographic region, and past engagement behavior.
+A \emph{proactively created profile} (PAP) is an online business profile created by a platform before the business owner takes control of it. Invitation emails encourage owners to claim and manage these profiles. A \emph{profile claim} occurs when an authorised representative completes this process. The \emph{claim rate} measures the proportion of eligible profiles claimed within a specified observation period and serves as the primary outcome of this study.
 
-The experimental results demonstrate that Bayesian bandit methods converge to optimal variant selection significantly faster than A/B testing while maintaining statistical reliability. Contextual bandits achieve measurable personalization gains across user segments, and reinforcement learning shows promise for multi-step campaign sequences, though it requires substantially more data to converge stably.
+The proposed framework uses \emph{Bayesian inference}, a method that updates uncertainty about model parameters using observed data, to estimate the probability of a completed claim. Historical invitation and claim records provide examples from which the model learns relationships between recipient context, campaign actions and outcomes. Recipient context includes industry, location and engagement recorded before a decision. Campaign actions include the timing and content of messages and the scheduling of reminders. The framework combines these inputs to assess feasible actions for each eligible profile while accounting for uncertainty in its predictions.
 
-This thesis contributes a structured comparative framework for adaptive email campaign optimization and provides practical guidelines for marketing teams seeking to move beyond static experimentation toward continuously learning, data-driven campaign systems.
+The experimental design evaluates predictions on later observations using information available at the time of each decision. It also accounts for the delay between an invitation and a completed claim, repeated contacts and differences between recipient groups. A prospective controlled experiment is proposed to evaluate whether applying the resulting decision rule increases claim rates. The intended contribution is a computational framework connecting Bayesian probability estimation with decisions involving multiple campaign parameters, together with an evaluation procedure for assessing predictive reliability and improvements in completed claims.
 
-\vspace{1.5cm}
-\noindent\textbf{Keywords:} email marketing, A/B testing, Bayesian inference, Thompson Sampling, multi-armed bandits, contextual bandits, reinforcement learning, campaign optimization, click-through rate
+\medskip
+\noindent
+\textbf{Keywords} --- Bayesian inference, probabilistic machine learning,
+multi-parameter email campaigns, profile claiming, decision support,
+delayed feedback.
