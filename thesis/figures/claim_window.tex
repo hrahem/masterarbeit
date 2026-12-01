@@ -1,0 +1,19 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.68cm,y=.0011cm,font=\small\sffamily]
+\draw[-{Stealth},ink] (0,0)--(15.7,0) node[right] {Days};
+\draw[-{Stealth},ink] (0,0)--(0,4700);
+\node[above,anchor=west] at (0,4750) {Cumulative completed claims};
+\foreach \y in {0,1000,2000,3000,4000}{
+ \draw[ink!15] (0,\y)--(15,\y);
+ \node[left,font=\footnotesize\sffamily] at (0,\y) {\y};}
+\draw[sea,very thick] (3,3654)--(7,4001)--(14,4209);
+\foreach \x/\y/\n in {3/3654/3654,7/4001/4001,14/4209/4209}{
+ \fill[sea] (\x,\y) circle (2.5pt);
+ \node[above,font=\small\sffamily] at (\x,\y+110) {\n};
+ \node[below] at (\x,0) {\x};
+ \draw[sea!35,dashed] (\x,0)--(\x,\y);}
+\end{tikzpicture}
+\caption{Claims within three observation windows for the reported cohort of 662,303 initial invitations. Points reproduce the counts in this chapter; connecting lines guide the eye between measured windows.}
+\label{fig:claimwindow}
+\end{figure}

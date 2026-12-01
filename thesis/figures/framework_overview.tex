@@ -1,0 +1,54 @@
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,
+ stage/.style={draw=ink!35,fill=ink!5,rounded corners=2pt,align=center,text width=2.65cm,minimum height=1.1cm,inner sep=4pt},
+ panel/.style={draw=ink!30,fill=ink!2,rounded corners=4pt},
+ box/.style={draw=sea!50,fill=sea!8,rounded corners=2pt,align=center,text width=3.1cm,minimum height=1cm,inner sep=4pt},
+ arrow/.style={-{Stealth},thick,ink!65}]
+\node[stage] (records) at (1.5,0) {Historical records};
+\node[stage] (examples) at (4.9,0) {Dated training examples};
+\node[stage] (learn) at (8.3,0) {Bayesian learning};
+\node[stage] (test) at (11.7,0) {Later-data evaluation};
+\draw[arrow] (records)--(examples);
+\draw[arrow] (examples)--(learn);
+\draw[arrow] (learn)--(test);
+
+\draw[panel,dashed] (0,-1.1) rectangle (13.2,-4.4);
+\node[anchor=west,font=\small\sffamily\bfseries,text=ink] at (.25,-1.45) {Historical analysis: expand one training example};
+\node[box] (features) at (2.1,-2.55) {Inputs recorded\\at invitation time};
+\node[box] (window) at (6.6,-2.55) {Observe the profile\\for seven days};
+\node[box] (outcome) at (11.1,-2.55) {Claim in window: 1\\Complete window, no claim: 0};
+\draw[arrow] (features)--(window);
+\draw[arrow] (window)--(outcome);
+\node[align=center,text width=12cm,font=\footnotesize\sffamily] at (6.6,-3.8) {Use only information available at the invitation. Subsequent clicks and claims belong to the observed history or outcome.};
+\draw[ink!25,dashed] (examples.south west)--(.4,-1.1);
+\draw[ink!25,dashed] (examples.south east)--(12.8,-1.1);
+
+\draw[panel] (0,-4.9) rectangle (13.2,-7.5);
+\node[anchor=west,font=\small\sffamily\bfseries,text=ink] at (.25,-5.25) {Example expanded: an invitation followed by a completed claim};
+\draw[arrow] (.8,-6.2)--(12.4,-6.2);
+\foreach \x/\label in {1/Monday,4.5/Wednesday,8/Friday,11.7/Next Monday}{
+ \fill[sea] (\x,-6.2) circle (2pt);
+ \node[above,font=\footnotesize\sffamily] at (\x,-6.1) {\label};}
+\node[below,align=center,font=\footnotesize\sffamily] at (1,-6.3) {Send\\10:00};
+\node[below,align=center,font=\footnotesize\sffamily] at (4.5,-6.3) {Click};
+\node[below,align=center,font=\footnotesize\sffamily,text=sea] at (8,-6.3) {Claim\\Label = 1};
+\node[below,align=center,font=\footnotesize\sffamily] at (11.7,-6.3) {Window closes\\10:00};
+\draw[ink!25,dashed] (window.south west)--(.4,-4.9);
+\draw[ink!25,dashed] (window.south east)--(12.8,-4.9);
+
+\draw[panel,fill=orange!4] (0,-8.1) rectangle (13.2,-11.9);
+\node[anchor=west,font=\small\sffamily\bfseries,text=ink] at (.25,-8.45) {Proposed field experiment: evaluate the selected campaign rule};
+\node[box,text width=2.7cm] (eligible) at (2,-10) {Eligible, unclaimed profiles};
+\node[box,text width=3cm] (ordinary) at (6.5,-9.25) {Existing campaign rule};
+\node[box,text width=3cm] (candidate) at (6.5,-10.8) {Model-informed rule};
+\node[box,text width=2.7cm] (compare) at (11.1,-10) {Compare claim rates\\Same follow-up period};
+\draw[arrow] (eligible.east)--(ordinary.west);
+\draw[arrow] (eligible.east)--(candidate.west);
+\draw[arrow] (ordinary.east)--(compare.west);
+\draw[arrow] (candidate.east)--(compare.west);
+\node[font=\footnotesize\sffamily] at (3.6,-11.6) {Random assignment};
+\end{tikzpicture}
+\caption{Framework overview, expanding the historical workflow into one invitation and its outcome. The final panel describes a proposed experiment. The layered visual organisation is adapted from Belaid's paradigm overview~\cite{belaid}; the workflow and example are specific to this study.}
+\label{fig:frameworkoverview}
+\end{figure}

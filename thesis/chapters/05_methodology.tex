@@ -1,155 +1,108 @@
 \chapter{Methodology and Proposed Framework}
-\label{chap:methodology}
+\section{Reconstructing an invitation from the export}
+The workflow adapts the selection, transformation, modelling and interpretation stages of knowledge discovery in databases to a dated prediction task \cite{fayyad}. The source is the pseudonymised ProvenExpert export dated 29 October 2026 \cite{pap}. According to the company’s data definitions, ProvenExpert creates a \term{pap}{PAP} on behalf of a business before its owner takes it over. All profiles in this dataset are \term{pap}{PAPs} because the invitation campaign only targets them. The following fields distinguish creation, \term{interaction}{interaction} and ownership.
 
-This chapter describes the methodology for comparing two ways of distributing profile-claim invitation emails: a fixed random split and Thompson Sampling. The practical question is whether learning from earlier batches helps the company obtain more claims from later batches. A second question is whether a simulation can give a useful picture of what happens in the real campaign.
+\input{figures/framework_overview}
 
-The methodology combines historical campaign analysis, simulation-based experiment design, and a field comparison. Historical records inform the campaign conditions represented by the simulator, while the experimental protocol defines how invitations are assigned and outcomes evaluated. Numerical examples in this chapter illustrate the procedure rather than report empirical findings.
+\begin{description}
+\item[Profile membership.] The field \field{isProactivelyCreated} is true for every \term{pap}{PAP} in the study population.
+\item[Link interaction.] The event \field{pap_claim_click}, exported as \field{claim_click}, records a click on the claim link.
+\item[Completed claim.] A tracked completion is recorded as \field{pap_claim_success}. Its exported event type is \field{claim_success}.
+\item[Ownership status and time.] The profile file exports \field{isClaimed} as \field{is_claimed}. It exports \field{claimedAt} as \field{claimed_at}. The timestamp determines whether the claim falls inside the \term{observation-window}{observation window}.
+\end{description}
 
-\section{Research Design and Framework Overview}
-\label{sec:method_research_design}
+For example, a click on day two followed by a completed claim on day nine produces a zero for a seven-day prediction and a one for a fourteen-day prediction. The same profile may have a final \field{is_claimed} value of one in both analyses. A pseudonym is a substitute identifier: the same \field{profile_id} links a business across tables. All times are in \term{utc}{UTC}. Files were read with a \term{csv}{CSV} parser that respects quoted text and line breaks. Counts below refer to parsed records.
 
-ProvenExpert's invitation asks a business to claim its existing profile. The experiment compares email versions that differ in one element, such as the subject line, while keeping the rest of the message unchanged. An \emph{allocation policy} simply means the rule used to choose which version each business receives.
+\begin{table}[htbp]
+\centering
+\caption{Parsed records in the supplied data files. Counts refer to different record types.}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Data file & Usable records \\
+\midrule
+\field{profiles.csv} & 707,816 \\
+\field{email_sends.csv} & 664,286 \\
+\field{email_templates.csv} & 12 \\
+\field{claim_events.csv} & 2,655 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-The work has three stages:
-\begin{enumerate}
-    \item \textbf{Understand the campaign.} Use historical invitation and claim records to characterize the conversion rate, the time between sending and claiming, and operational sending capacity. Account for repeated invitations and reminders when defining the experimental population.
-    \item \textbf{Test possible designs in simulation.} Generate artificial campaign outcomes under clearly stated assumptions. Compare the two allocation rules across different batch sizes, sending volumes, claim delays, and differences between versions. Include scenarios in which the versions perform equally well.
-    \item \textbf{Run and assess a field experiment.} Record the design and predictions before sending experimental emails. Run a fixed random split alongside Thompson Sampling and compare the observed results with the predictions.
-\end{enumerate}
+The profile file contains one row per unique profile, including first and last send times, the total send count and the claim timestamp. It contains 8,137 profiles recorded as claimed by extraction. Complete send records all have step 0 and template identifier \field{default-template-v2}; one incomplete final record is discarded.
 
-Historical data can inform realistic conditions, but it cannot reveal the performance of new versions that have never been sent. Their possible differences must therefore be explored through several simulation scenarios. The distinction between historically estimated conditions and assumed differences between new versions is retained throughout the analysis.
+The template catalogue contains identifiers, \term{sequence}{sequence} steps and message metadata. A catalogue entry alone does not establish that a recipient received that template. The event file contains 2,100 clicks and 555 success events across 1,197 profiles. Tracking begins on 15 September, and a profile can have several events.
 
-The field comparison addresses two separate questions. First, does version A perform better than version B? Second, does changing the allocation over time obtain more claims than keeping a fixed split? These are different comparisons. Even when B is better, Thompson Sampling must spend some of the campaign learning this, and may have too few later sends left to produce a clear overall improvement.
 
-\section{Dataset Description}
-\label{sec:method_data}
+The accompanying README describes 1,575,207 emails and a sequence continuing through October. The actual send file ends during 12 June. Its 662,303 successful provider handoffs span 17 March to 12 June; 1,808 records were skipped, 160 dead and 15 invalid. The final partial line lacks required fields. A valid \term{zip}{ZIP} checksum confirms file transfer integrity but does not establish extract completeness. The scope difference precludes attributing a specific reminder time or template from this copy. Even the profile-level count reaches four sends for 1,878 profiles. Reconcile repeated sends and retries before mapping counts to sequence steps.
 
-\subsection{Historical Data and Experimental Data}
+\dia{\node[box](s) at (0,1){Send records\\time, step, status, locale};
+\node[box](p) at (0,-.4){Profiles\\claim time, first send};
+\node[box](j) at (4.8,.3){Join on profile ID\\verify first send};
+\node[box](l) at (8.8,.3){One row per profile\\inputs and dated label};
+\draw[edge](s)--(j);\draw[edge](p)--(j);\draw[edge](j)--(l);}
+{Construction of the historical pilot. Template metadata describe the message; September event logs cannot supply earlier features.}
 
-Historical data characterize the existing invitation campaign. The required fields are a pseudonymized business or profile identifier, the invitation time, and the claim time or claim status. Information about message versions and reminders is needed where available. The dataset is described by its extraction period, invitation count, distinct profile count, and completeness of outcome tracking.
+\section{What can enter a decision}
+Inputs must describe what the system knew when it made the decision. Figure~\ref{fig:decisioninputs} groups the inputs by their role in prediction.
 
-Experimental records connect each invitation to its assignment and subsequent outcome. The unit of assignment in the single-invitation design is one eligible business profile receiving one experimental invitation. Duplicate records must be removed or grouped before assignment. If a business has multiple profiles or email addresses, the grouping rule must prevent it from unintentionally receiving competing experimental versions. The protocol specifies reminder handling before experimental sending so that repeated contacts do not introduce an uncontrolled difference between groups.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  input/.style={draw=sea,rounded corners=3pt,fill=sea!5,text width=3.7cm,align=left,inner sep=8pt,font=\small},
+  model/.style={draw=ink,rounded corners=3pt,fill=ink!5,text width=4.3cm,align=center,inner sep=8pt,font=\small},
+  link/.style={-{Stealth},thick,sea}]
+\node[input] (context) at (0,2.5) {\textbf{Recipient context}\\Country, \term{locale}{locale} and industry known at the decision};
+\node[input] (history) at (0,0) {\textbf{Contact history}\\Earlier clicks, sequence stage and time since the last send};
+\node[input] (action) at (0,-2.5) {\textbf{Candidate action}\\Available template, sending slot and reminder choice};
+\node[model] (model) at (6.2,0) {\textbf{Bayesian model}\\Estimated claim probability and uncertainty for each supported action};
+\draw[link] (context.east) -- (model.north west);
+\draw[link] (history.east) -- (model.west);
+\draw[link] (action.east) -- (model.south west);
+\end{tikzpicture}
+\caption{The proposed model combines recipient information, earlier interactions and a candidate campaign action. Each input requires a reliable record available at decision time.}
+\label{fig:decisioninputs}
+\end{figure}
 
-The analysis design excludes names and email addresses from the research extract. A separate mapping may still be needed to connect claims to invitations; the resulting data are therefore described as \emph{pseudonymized}, rather than fully anonymous.
+\paragraph{Country, locale and industry.}
+Country describes geographic context, while locale specifies the email's language and regional setting. Both appear on send records; the pilot uses locale. Country can be studied within a locale where enough observations are available. Industry is empty on every complete send record and appears in 114,203 profile snapshots. Historical use requires evidence that the recorded industry was already known at the decision.
 
-\subsection{What Counts as a Successful Outcome?}
+\paragraph{Sending time.}
+The campaign chooses a scheduled slot, while \field{sent_at} records the actual provider handoff. The pilot groups realised \term{utc}{UTC} hours into four six-hour windows. A field experiment should record assigned and actual times separately.
 
-The primary outcome is a profile claim within a fixed period after sending. This period is called the \emph{observation window}. Each invitation receives one of three statuses:
-\begin{itemize}
-    \item \textbf{Pending:} the observation window has not ended.
-    \item \textbf{Success:} the window has ended and a qualifying claim occurred within it.
-    \item \textbf{No conversion:} the window has ended without a qualifying claim, with outcome tracking available.
-\end{itemize}
+\paragraph{Engagement.}
+An earlier claim-link click can describe \term{engagement}{engagement} if it occurred before the current decision. No open events are supplied. Click tracking before 15 September is unavailable, so a previous-click \term{feature}{feature} requires a fully observed preceding period.
 
-For example, with an illustrative seven-day window, an invitation sent on Monday is evaluated after seven full days. A claim on day three counts as a success, but the learning algorithm receives that completed record only when the window closes. An invitation with no claim by day two is still pending, not a failure. Waiting for the same period for both outcomes avoids learning from early successes while the corresponding non-conversions are still unresolved. Selection of the observation window balances the historical timing of claims against the delay introduced into learning.
+\paragraph{Sequence and reminder gap.}
+Sequence stage identifies the initial invitation or a later reminder. The reminder gap measures time since the previous send. These inputs require individual send records and should be evaluated among profiles still \term{eligible}{eligible} for contact. Stage also reflects which owners have already claimed and left the campaign.
 
-The main metric is straightforward:
-\begin{equation}
-\text{claim conversion rate} =
-\frac{\text{invitations followed by a claim within the window}}
-{\text{experimental invitations sent}}.
-\label{eq:method_rate}
-\end{equation}
-For illustration, 100 claims from 10,000 invitations correspond to a conversion rate of 1\%. Opens and clicks may provide supporting information, but they do not replace claims as the primary outcome. Dispatch failures and missing outcome tracking require documented rules; a missing record must not silently become a failure. Evaluation continues until the final invitation has received its full observation window.
+\paragraph{Message content.}
+Content includes the approved template and its language-specific subject or body. The available initial sends contain one template identifier. First-reminder variants described in the README ran in successive periods, which must be considered when comparing their outcomes.
 
-A claim following an invitation does not prove that the invitation caused it. This experiment compares email versions and allocation rules; without a no-email group, it does not measure the effect of sending any invitation versus sending none.
 
-\subsection{Experimental Logging and Outcome Linkage}
+The data pipeline rejects duplicate initial profiles, checks the profile's first send against the event timestamp and uses \field{claimed_at} solely to construct the outcome or verify eligibility. The final \field{emails_sent}, \field{last_sent_at}, \field{is_claimed} and subsequent clicks would reveal future events if used as initial inputs. This error is called \term{information-leakage}{information leakage}. Snapshot industry and batch-name guesses are excluded. No assumption about a recipient's time zone follows from country alone.
 
-The logging specification connects each send to its eventual outcome through the following fields:
-\begin{itemize}
-    \item A pseudonymized profile identifier and a unique send identifier.
-    \item The batch, sending time, and observation-window closing time.
-    \item The assigned group, email version, and probabilities used to assign them.
-    \item The claim timestamp, final outcome, and any tracking problems.
-    \item Any recipient information used to make the decision, recorded as it existed before sending.
-\end{itemize}
+\section{A reproducible first model}
+For each eligible profile, the script extracts the locale and the \term{utc}{UTC} time block $b=\lfloor\mathrm{hour}/6\rfloor$. It aggregates successes $k_g$ and eligible invitations $n_g$ for each group $g$. Four forecasts differ only in the grouping key: all profiles together, locale alone, time block alone, and locale crossed with time block. Each uses the same fixed Beta$(1,199)$ \term{prior}{prior}, with mean 0.5\% and concentration 200. This is an explicit modelling choice; it gives a sparse group the equivalent weight of 200 prior observations. An unobserved group falls back to the pooled training forecast. Counts use only mature training profiles.
 
-An assignment probability is the chance that the rule gave a particular choice. For a two-version fixed split, each version has a 50\% chance. In the adaptive group, these chances can change between batches. Recording them explains how the data were collected and may support later analysis of alternative rules.
+The count table is sufficient for these updates: the algorithm scans each eligible record once and stores two counters per observed cell. With $N$ records and $G$ cells, updating takes $O(N)$ time and $O(G)$ memory after the join. The reference implementation separately stores the profile index and uniqueness checks in memory. The short program in \field{analysis/pilot.py} reproduces the \term{cohort}{cohort}, rates and scores from the four extracted files using Python's standard library. Run it from the source directory with the extracted data directory as its argument.
 
-Log validation checks that send identifiers are unique, outcomes link to the correct invitations, and updates use only records whose observation windows have closed. Assignment records and outcome records are retained separately when necessary and joined through the send identifier.
+\clearpage
+\section{Extension to more parameters}
+For an expanded initial-invitation model, let $m$ denote market, $b$ send window, $w$ calendar week and $j$ upload batch. Fit a Bayesian logistic model to counts of claims and profiles sharing the inputs:
+\[
+\log\frac{p}{1-p}=\alpha+u_m+v_b+q_w+d_j+z_{mb}.
+\]
+Here $\alpha$ is a common level, $u_m$ and $v_b$ are deviations by market and window, and $z_{mb}$ is their interaction. Week and batch terms absorb shared variation; inspect crossing of market, batch and time before interpreting any contrast. Use zero-centred normal group distributions with scales learned from the training data, half-normal$(0,1)$ priors on those positive scales, and a normal prior with mean $\log(0.005/0.995)$ and standard deviation 1.5 for $\alpha$. These are proposed priors. Simulate implied claim rates before fitting; compare narrower and wider scales. Integrate over unknown week and batch effects for future batches.
 
-\section{Campaign Design Parameters}
-\label{sec:campaign_parameters}
+A practical implementation can group equal feature vectors into binomial counts and sample plausible parameter values from the \term{posterior}{posterior} in Stan. Use four chains started separately, inspect trace plots, and require agreement across chains (rank-normalised $\widehat R < 1.01$), sufficient effective samples for decision contrasts and no divergent transitions. A divergent transition flags a numerical exploration problem. Compare simulated claim totals drawn from the fitted model with the observed totals by week and market. These checks assess whether the model can reproduce features of the training data before a decision is considered.
 
-The design study examines six campaign parameters: the number of versions, emails per batch, time between batches, observation window, control-group share, and total sending volume. Their selection combines simulation evidence with operational constraints.
+For reminders, request complete step-level sends with an extraction timestamp, as-of industry, eligible-but-unsent records and the scheduling rules. Reconstruct one row per still-unclaimed profile per day, splitting at actual sends or using only history known at the start of each interval. End observation at first claim or extraction. Model the daily hazard $h_{id}$ using time since first invitation, prior step, elapsed time since previous handoff, market and calendar time. A proposed interaction is previous click by reminder gap, restricted to periods with complete tracking. At a fixed history trajectory the probability of claiming by day $D$ is $1-\prod_{d=1}^{D}(1-h_{id})$. A forecast for a new schedule must also model or average over future histories such as clicks; substituting later observed clicks would leak outcomes indirectly.
 
-These settings interact. Sending larger batches may be operationally convenient, but more emails then leave before the algorithm can learn anything new. A longer observation window captures later claims but delays learning. Reserving more recipients for the fixed-split group provides more direct evidence about the versions, while leaving fewer invitations for adaptive allocation.
+\section{From a forecast to a candidate rule}
+Define allowed slots with the scheduling team. For each market, discard slots outside operational constraints or lacking comparable historical observations across weeks and batches. For each posterior draw compute the predicted difference between each eligible slot and the ordinary slot in the same context. Average over the intended recipient mix. Record the expected extra claims per thousand, the interval for that difference, and the probability that it exceeds an agreed minimum. Keep ordinary scheduling if support is inadequate, forecasts are poorly calibrated, or differences are too uncertain. Check capacity before freezing the rule. Historical scenarios nominate candidates for a trial; they cannot identify the gain achieved by changing the schedule.
 
-The simulator models both whether a claim happens and when it happens. These two settings must be consistent. A historical rate measured within seven days must not be treated as an eventual claim rate and then reduced again to account for claims after day seven. Otherwise, the same delay is counted twice. The initial model assumes stable conversion probabilities and a shared claim-delay pattern across versions. Sensitivity analysis examines how changes to these assumptions affect the comparison.
-
-Delayed feedback is a recognized issue in online learning~\cite{joulani2013online}. In this study, only completed observation windows can influence the next batch. For irregular send times, eligibility for an update must be determined from actual timestamps.
-
-\section{Baseline: Classical A/B Testing}
-\label{sec:method_baseline}
-
-The baseline uses a fixed random split for the whole campaign. With two versions, each has a 50\% chance of being selected. With three versions, each has a one-third chance. These probabilities do not change in response to results.
-
-Under the field protocol, each batch is divided randomly into two groups. The \emph{control group} uses this fixed split. The \emph{adaptive group} uses Thompson Sampling. Both groups run at the same time so that the comparison is less affected by changes between campaign dates.
-
-For illustration only, a batch of 1,000 invitations could reserve 200 for control and 800 for adaptive allocation. Within control, A and B would each have a 50\% selection probability; the actual counts need not be exactly 100 each. The adaptive group may favor one version as evidence accumulates. This numerical split is illustrative; it does not specify the experimental control share. Where rounding is needed to obtain a whole number of control recipients, the log must record the actual resulting share.
-
-The control group provides the basis for estimating version performance. The allocation-rule comparison uses claims per send in the two groups and accounts for batches and calendar time. Raw claim totals would be misleading when the groups have different sizes. The protocol requires the comparison method and stopping rule to be specified before launch and assessed in simulation.
-
-\section{Bayesian Bandit with Thompson Sampling}
-\label{sec:method_ts}
-
-Thompson Sampling maintains an estimate of each version's conversion rate together with uncertainty about that estimate. It uses this uncertainty to keep trying alternatives while increasingly favoring versions supported by better results~\cite{russo2018tutorial}.
-
-For each version, the implementation stores two numbers, called alpha and beta. Alpha increases with completed conversions; beta increases with completed non-conversions. Together they define a Beta distribution: a distribution over possible conversion rates. The reference configuration starts both numbers at 1 for every version. This is the initial assumption, or \emph{prior}. After observing data, the updated distribution is called the \emph{posterior}.
-
-For example, suppose a version has 10 claims and 990 non-conversions after 1,000 completed observation windows. Starting from 1 and 1 gives alpha equal to 11 and beta equal to 991. The mean of this distribution is $11/(11+991)$, approximately 1.10\%. This differs slightly from the observed 1\% because the initial assumption still contributes to the estimate. These numbers are illustrative.
-
-At each batch boundary, the procedure is:
-\begin{enumerate}
-    \item Collect newly completed outcomes, excluding all pending invitations.
-    \item Update each version's alpha and beta using these outcomes. Learning uses completed outcomes from both the control and adaptive groups.
-    \item Keep these updated distributions unchanged while allocating the next batch.
-    \item For each adaptive invitation, draw one possible conversion rate from each version's distribution and choose the version with the largest draw.
-    \item Record the assignment and its probability, then wait for later completed outcomes before updating again.
-\end{enumerate}
-
-The random draw is repeated for every adaptive invitation; one draw does not choose a single version for the entire batch. The randomness is also not an uninformed coin toss: its behavior depends on the results collected so far. Better-supported versions tend to be selected more often, but uncertain alternatives can still be selected. The algorithm never sees the simulator's true conversion rates.
-
-The initial Beta(1,1) distribution does not express a belief that conversions are rare. The choice of starting values is therefore included in the sensitivity analysis. The allocation implementation calculates selection probabilities directly for two versions and estimates them using repeated sampling for more versions. The accuracy of those estimates must be checked before using them in weighted analyses. The probability of receiving a version within the adaptive group must also be distinguished from its probability across both groups combined.
-
-\section{Contextual Bandit with User Segmentation}
-\label{sec:method_contextual}
-
-A contextual bandit could choose different versions for different types of businesses. For example, one version might work better for one business category and another version for a different category. This requires suitable information available before sending and evidence that the best version may depend on that information.
-
-The contextual extension requires features recorded before sending and an evaluation that separates policy development from performance assessment. Its purpose is to test whether recipient-specific choices provide additional value beyond a single allocation rule for the whole population. The single-invitation core comparison isolates allocation behavior without recipient features; contextual personalization constitutes a separate methodological question.
-
-\section{Reinforcement Learning for Drip Campaigns}
-\label{sec:method_rl}
-
-A multi-step reinforcement-learning extension would make sense if the company wants to optimize a sequence of decisions, such as whether and when to send a reminder after an initial invitation. Earlier messages could then affect the situation in which later decisions are made.
-
-A delayed claim after one invitation does not, on its own, require such a model. A multi-step formulation must define the information available at each decision, the permitted actions, and how additional contacts are valued or penalized. These requirements distinguish optimization of a reminder sequence from the core comparison of versions of a single invitation. The two decision problems require separate experimental specifications.
-
-\section{Evaluation Metrics and Criteria}
-\label{sec:method_evaluation}
-
-\subsection{Comparing the Allocation Rules}
-
-The simulation comparison considers conversion rates and total claims at the same sending volume. It also tracks how the share assigned to each version changes over batches. Where the simulator knows which version is best, it can calculate the expected claims lost by choosing other versions. This quantity, called \emph{regret}, is a simulation measure; the true best version is not directly known in the field.
-
-The evaluation protocol calls for repeated runs of each scenario because one random run may be unusually favorable or unfavorable. A paired comparison matches an adaptive run with a uniform-allocation run under the same simulated conditions. This requires a deliberate matching of underlying random events; merely giving two programs the same seed is insufficient. Reproducibility records include the seeds, code version, settings, and treatment of claim delays. The actual number of simulated sends, including any final partial batch, is used when calculating performance.
-
-\subsection{Uncertainty and the Final Choice}
-
-The evaluation distinguishes two types of uncertainty interval. A confidence interval for the average simulation result describes how precisely repeated runs estimate the average. A prediction interval describes how much the result of one campaign may vary under the simulated assumptions. Running more simulations can make the average more precise without making a real campaign less variable. The prediction interval is therefore the relevant range for comparing a future field campaign with the simulation.
-
-The final decision rule must allow the conclusion that the evidence does not establish a preferred version. In simulations where A and B are equally good, sending more messages to A is not automatically a mistake. The mistake would be declaring that A is better without adequate evidence. The evaluation separates false declarations of superiority from allocation imbalance. The final-decision protocol includes all completed outcomes, including the follow-up period after sending ends.
-
-\subsection{Scope of Off-Policy Evaluation}
-
-Off-policy evaluation asks how another allocation rule might have performed using outcomes collected by the rule that actually ran~\cite{dudik2011doubly,li2011unbiased}. For example, data from a randomized 50/50 campaign may help estimate a fixed 80/20 rule. This requires linked outcomes and trustworthy assignment probabilities, and the logged campaign must have tried the choices the alternative rule would make.
-
-The scope of this analysis depends on the target rule and the information captured in the log. Evaluating a complete alternative Thompson Sampling run is harder because different early observations would change its later decisions. A simple reweighting of the existing log does not reproduce that learning history. Any off-policy analysis therefore requires an explicit target rule, a justified estimation method, and an uncertainty assessment appropriate to the assignment process. It is separate from the direct comparison of the two experimental groups.
-
-\subsection{Pre-Registration and Interpretation}
-
-The experimental protocol requires a dated plan, established before launch, recording the email versions, eligibility rules, observation window, batch schedule, control share, total volume or duration, and analysis procedure. Recording this in advance is called \emph{pre-registration}. The plan also specifies the simulation assumptions and predictions so that they are not selected afterwards to fit the observed results.
-
-The numerical evaluation belongs in Chapter~\ref{chap:evaluation}; this chapter defines the procedures and conditions under which those results are interpreted. Agreement with one field campaign would support the usefulness of the simulation in that setting; it would not prove that its assumptions hold for every campaign.
+\dia{\node[box](s) at (0,0){Comparable slots\\and reliable forecasts?};
+\node[box](r) at (5,1){Yes: rank supported slots\\and freeze the rule};
+\node[box](f) at (5,-.7){No: retain ordinary schedule\\or collect timing variation};
+\draw[edge](s)--(r);\draw[edge](s)--(f);}
+{The decision procedure has a fallback when the data cannot distinguish feasible actions.}

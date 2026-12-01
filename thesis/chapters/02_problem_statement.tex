@@ -1,15 +1,15 @@
 \chapter{Problem Statement and Research Objectives}
 \section{Learning from rare and delayed outcomes}
-Decisions regarding content structure, personalisation, audience selection and delivery timing depend on what is known when an invitation is scheduled. Three conditions in particular affect what can be learned. Only a small fraction of recipients claim, so dividing the data into many groups leaves some with few observed claims. The outcome arrives late, because a profile may be claimed days after the invitation is sent. And invitations are dispatched in batches, meaning groups processed together, so some outcomes from the previous batch may still be unknown.
+Decisions regarding content structure, \term{personalisation}{personalisation}, audience selection and delivery timing depend on what is known when an invitation is scheduled. Three conditions in particular affect what can be learned. Only a small fraction of recipients claim, so dividing the data into many groups leaves some with few observed claims. The outcome arrives late, because a profile may be claimed days after the invitation is sent. And invitations are dispatched in batches, meaning groups processed together, so some outcomes from the previous batch may still be unknown.
 
-The number of combinations grows multiplicatively: four send windows, three sequence stages and five markets already define sixty groups. Adding industry divides them further. Methods that describe combinations by shared features can share evidence between them. The question is how much predictive information these features contribute on future invitations, and which sending decisions they can support.
+The number of combinations grows multiplicatively: four send windows, three \term{sequence}{sequence} stages and five markets already define sixty groups. Adding industry divides them further. Methods that describe combinations by shared features can share evidence between them. The question is how much predictive information these features contribute on future invitations, and which sending decisions they can support.
 
 \section{What is being predicted?}
-The \emph{unit of analysis} is the entity counted once in a comparison. For a campaign-wide comparison it is one business profile. Counting emails instead would give a business receiving several reminders greater weight than one that claimed after the initial invitation. A profile is \emph{eligible} at a decision time if it is still unclaimed and meets the rules for the proposed contact. A reminder decision, for example, requires a previous invitation. A \emph{cohort} is a set of profiles selected by the same eligibility rules during a specified period.
+The \term{unit-of-analysis}{unit of analysis} is the entity counted once in a comparison. For a campaign-wide comparison it is one business profile. Counting emails instead would give a business receiving several reminders greater weight than one that claimed after the initial invitation. A profile is \term{eligible}{eligible} at a decision time if it is still unclaimed and meets the rules for the proposed contact. A reminder decision, for example, requires a previous invitation. A \term{cohort}{cohort} is a set of profiles selected by the same eligibility rules during a specified period.
 
 For profile $i$, let $t_i$ be the start of observation, $H$ its planned length and $C_i$ the time of the first completed claim. For a historical forecast after an invitation, $t_i$ is the recorded send time. For a comparison between sending now and sending later, it is the time at which the profile is assigned to a schedule. Starting each clock at the eventual send would omit claims made while the later group waited.
 
-A \emph{label} is the recorded answer a model is trained to predict. For a completely observed period define
+A \term{label}{label} is the recorded answer a model is trained to predict. For a completely observed period define
 \[
 Y_i(H)=
 \begin{cases}
@@ -19,16 +19,16 @@ Y_i(H)=
 \qquad
 \widehat r(H)=\frac{1}{N}\sum_{i=1}^{N}Y_i(H).
 \]
-The interval excludes its starting instant and includes its deadline. Here $N$ counts eligible profiles with complete observation and $\widehat r(H)$ is their claim rate. For example, a business observed for only two days still has an unknown seven-day label if it has yet to claim.
+The interval excludes its starting instant and includes its deadline. Here $N$ counts eligible profiles with complete observation and $\widehat r(H)$ is their \term{claim-rate}{claim rate}. For example, a business observed for only two days still has an unknown seven-day label if it has yet to claim.
 
 \section{What decision should the model support?}
-Let $x$ describe recipient context and history available at the decision, and $a$ an allowed action. Write $p(x,a)$ for the estimated probability of a claim within $H$ among comparable historical profiles observed with action $a$. A \emph{policy} $\pi$ is a decision rule that assigns an action $\pi(x)$ to each eligible situation. One policy might choose a reminder slot from the business's locale and its time since the previous send.
+Let $x$ describe recipient context and history available at the decision, and $a$ an allowed action. Write $p(x,a)$ for the estimated probability of a claim within $H$ among comparable historical profiles observed with action $a$. A \term{policy}{policy} $\pi$ is a \term{decision-rule}{decision rule} that assigns an action $\pi(x)$ to each eligible situation. One policy might choose a reminder slot from the business's \term{locale}{locale} and its time since the previous send.
 
 The objective is to increase claims among the same eligible population under the same limits on the number of contacts. Selecting only businesses already likely to claim could increase the reported rate simply by changing who is counted.
 
 \section{Research objectives}
 \begin{enumerate}
-\item \textbf{Identify informative combinations.} How does the observed probability of claiming vary with recipient context, prior engagement and campaign actions where these inputs are recorded? Report how many profiles and claims support each comparison and how uncertain the estimate is.
+\item \textbf{Identify informative combinations.} How does the observed probability of claiming vary with recipient context, \term{prior}{prior} \term{engagement}{engagement} and campaign actions where these inputs are recorded? Report how many profiles and claims support each comparison and how uncertain the estimate is.
 \item \textbf{Test predictions on later recipients.} Does combining inputs give more accurate probabilities than using the overall rate or a single input? Fit each forecast using earlier completed outcomes and evaluate it on later profiles.
 \item \textbf{Evaluate the decision.} Would a policy using several inputs produce more claims than ordinary scheduling? Specify an experiment that assigns eligible profiles by chance to the policies and measures the difference in claims per thousand profiles.
 \end{enumerate}

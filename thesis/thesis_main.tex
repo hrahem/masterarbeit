@@ -1,269 +1,223 @@
 % ======================================================================
-% LATEX main file - all configuration geos below; carefully read this file
+% Main thesis file: document configuration and chapter structure
 % ======================================================================
-\RequirePackage{fix-cm}		% fix support for modern type fonts
-\documentclass[%
-	paper=a4,				% use a4 paper
-	BCOR10mm,				% width of border for printing
-	DIV=13,					% proportion for empty and non-empty parts of a page
-	headinclude,			% include header in typearea calculation
-	%footinclude,			% include footer in typearea calculation
-	%oneside,				% one sided printing
-	twoside,				% two sided printing
-    cleardoublepage=empty,	% empty backsides for two sided printing
-	titlepage,				% support for title environment
-	%pointednumbers,		% numbers (in headlines) with ending points
-	pointlessnumbers,		% numbers (in headlines) without ending points
-	parskip=half,			% a half line beetwen paragraphs
-	%parintend=false,		% indentation and no skip between paragraphs
-	%chapterprefix,			% chapter names with prefix "Chapter"
-	chapterprefix=false,	% chapter names without prefix "Chapter"
-	headsepline,			% line below header
-	%footsepline,			% line above footer
-	%smallheadings,			% size of header is small
-	normalheadings,			% size of header is normal
-	%bigheadings,			% size of header is large
-	bibtotoc,				% include bibliography in table of contents
-	%bibtotocnumbered,		% include bibliography in table if contents (numbered)
-	liststotoc,				% include lists in table of contents
-	%liststotocnumbered,	% include lists in table of contents (numbered)
-	idxtotoc,				% include index in table if contents
-	fontsize=11pt,			% fontsize in points
-	pagesize=pdftex,		% define typearea for pdftex usage
-	%pagesize=dvips,		% define typearea for dvi/ps usage
-]{scrbook}	
-%
-%
+\RequirePackage{fix-cm}
+\documentclass[
+    paper=a4,
+    BCOR=10mm,
+    DIV=13,
+    headinclude,
+    twoside,
+    cleardoublepage=empty,
+    titlepage,
+    numbers=noenddot,
+    parskip=half,
+    chapterprefix=false,
+    headings=normal,
+    bibliography=totoc,
+    listof=totoc,
+    index=totoc,
+    fontsize=11pt
+]{scrbook}
+
 % ----------------------------------------------------------------------
-% Load Packages
+% Load packages: fonts, language and text
 % ----------------------------------------------------------------------
-\usepackage{helvet}						% include Helvetica type fonts
-\usepackage[utf8]{inputenc}				% utf8 coding - for english
-\usepackage[T1]{fontenc}				% t1 fonts
-\usepackage[T1]{url}					% web adresses with t1 style
-\urlstyle{tt}							% web adresses in tt-style
-\usepackage{lmodern}					% includes "Latin modern" font with better scaling
-\usepackage{microtype}					% further font enhancements
-\usepackage{setspace}					% support different line spacings
-\usepackage{multicol}					% support multiple columns
-\usepackage{ellipsis}					% corrects wrong spaces after dots
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{multicol}
+\usepackage{ellipsis}
+\usepackage[main=british,american]{babel}
+\usepackage{csquotes}
+\usepackage{url}
+\urlstyle{tt}
+\usepackage{enumerate}
 
-\usepackage[english, UKenglish]{babel}	% english language
-\usepackage[english=american]{csquotes}	% american style qoutes
+% Tables and abbreviations
+\usepackage{array,tabularx,longtable,booktabs}
+\usepackage[printonlyused]{acronym}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-\usepackage{enumerate}					% enumeration support
-\usepackage{tabularx}					% allows definition of width of table
-\usepackage{longtable}					% support multi-page tables
-\usepackage{arydshln}   				% dashed lines in tables
-\usepackage{booktabs}   				% toprule, midrule in tables
+% Mathematics
+\usepackage{amsmath,mathtools,amsfonts,amssymb,amsthm,mathrsfs}
 
-\usepackage[printonlyused]{acronym}		% support acronym listing
-
-\usepackage{amsmath} 
-\usepackage{mathtools}
-\usepackage{amsfonts} 
-\usepackage{amssymb}
-\usepackage{amsthm}
-\usepackage{mathrsfs}
-\usepackage{bbm}
-\usepackage{scrhack}
-\usepackage{dsfont}
-
-\usepackage{color}						% color support, required for ...
-\usepackage{xcolor}						% ... other packages
-\usepackage{graphicx}					% including graphics
-\usepackage{subfigure}					% allows multiple pictures in one figure
-\usepackage{flafter}					% never insert the figure before the reference
-\usepackage{tikz}						% script based vector graphics support
-\usepackage[margin=27mm]{geometry}
-\usetikzlibrary{
-	positioning,
-	shapes,
-	chains,
-	snakes,
-	fit,
-	matrix
-}
-
-\usepackage{styles/customlistings}
-
+% Graphics and diagrams
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\usepackage{flafter}
+\usepackage{tikz}
+\usepackage[margin=27mm,bindingoffset=10mm,includehead]{geometry}
+\usetikzlibrary{arrows.meta,positioning,shapes,chains,fit,matrix,backgrounds}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.16}
+
+% Source code and algorithms
+\IfFileExists{styles/customlistings.sty}{%
+    \usepackage{styles/customlistings}%
+}{%
+    \usepackage{listings}%
+}
 \usepackage[chapter]{algorithm}
 \usepackage{algpseudocode}
 
+% Headers and footers
+\usepackage[automark,headsepline]{scrlayer-scrpage}
+\clearpairofpagestyles
+\ihead{\headmark}
+\ofoot*{\pagemark}
+\pagestyle{scrheadings}
+
 % ----------------------------------------------------------------------
-% Color definitions
+% Colour definitions
 % ----------------------------------------------------------------------
 \definecolor{ink}{HTML}{18334A}
 \definecolor{sea}{HTML}{16766C}
+\setkomafont{chapter}{\Huge\sffamily\bfseries\color{ink}}
 
 % ----------------------------------------------------------------------
-% Setup To Do Notes
+% Setup to-do notes
 % ----------------------------------------------------------------------
-\RequirePackage[%
-	colorinlistoftodos,
-	prependcaption,
-	textsize=tiny
-]{todonotes}
-\newcommand{\unsure}[2][1=]{\todo[linecolor=red,backgroundcolor=red!25,bordercolor=red,#1]{#2}}
-\newcommand{\change}[2][1=]{\todo[linecolor=blue,backgroundcolor=blue!25,bordercolor=blue,#1]{#2}}
-\newcommand{\info}[2][1=]{\todo[linecolor=OliveGreen,backgroundcolor=OliveGreen!25,bordercolor=OliveGreen,#1]{#2}}
-\newcommand{\improvement}[2][1=]{\todo[linecolor=Plum,backgroundcolor=Plum!25,bordercolor=Plum,#1]{#2}}
+\usepackage[colorinlistoftodos,prependcaption,textsize=tiny]{todonotes}
+\newcommand{\unsure}[2][]{%
+    \todo[linecolor=red,backgroundcolor=red!25,bordercolor=red,#1]{#2}}
+\newcommand{\change}[2][]{%
+    \todo[linecolor=blue,backgroundcolor=blue!25,bordercolor=blue,#1]{#2}}
+\newcommand{\info}[2][]{%
+    \todo[linecolor=OliveGreen,backgroundcolor=OliveGreen!25,bordercolor=OliveGreen,#1]{#2}}
+\newcommand{\improvement}[2][]{%
+    \todo[linecolor=Plum,backgroundcolor=Plum!25,bordercolor=Plum,#1]{#2}}
 
-%
-%
 % ----------------------------------------------------------------------
-% Setup Hyperref
+% Setup hyperref
 % ----------------------------------------------------------------------
-\usepackage[%
-	pdftitle={AI-Augmented Optimization of Email Campaign Design Using Reinforcement Learning and Bayesian Inference},
-	pdfsubject={Master Thesis},
-	pdfauthor={Hacene Rahem},
-	pdfkeywords={email marketing, A/B testing, reinforcement learning, Bayesian inference, multi-armed bandits, contextual bandits, campaign optimization},
-    pdfcreator={LaTeX with hyperref and KOMA-Script},
-	colorlinks,
-	urlcolor=black,
-	citecolor=black,
-	linkcolor=black,
-	breaklinks=true,
-	pdfpagemode=UseOutlines,
-	plainpages=false,
-	pdfpagelabels,
-	bookmarksnumbered,
-	pdfstartview=FitV,
-	pdfpagelayout=SinglePage,
-	pdfdisplaydoctitle=true
-]{hyperref}
-%
-%
-% ----------------------------------------------------------------------
-% Setup the bibliography using biblatex
-% ----------------------------------------------------------------------
-\usepackage{csquotes}
-\usepackage{doi}
 \usepackage[
-	backend=bibtex,				% use "biber" on unix / "biblatex" on windows
-	hyperref,					% support for hyperlinks to bibentries
-	sortcites,					% enable sorting of citations
-	%backref,					% backreference to the place entries where used
-	date=short,					% date format
-	bibencoding=inputenc,		% using inputenc for bibencoding, too
-	maxnames=3,					% max author names before et.al
-	minnames=2,					% min author names before et.al
-	giveninits=true,			% only initials of given name; else set false
-	sorting=nyt,				% comparator function for the entries
-	bibstyle=numeric,			% use numbers to reference entries
-	citestyle=numeric-comp,		% in text usage of compact numeric, e.g. [1,2,3] -> [1-3]
-	bibencoding=utf8,			% assuming utf8 for the *.bib file
-	bibwarn=true,				% enable warnings
-	doi=false,					% include the doi number
-	isbn=false,					% incluide the isbn
-	url=false					% skip url, since not always available/present
+    pdftitle={Bayesian Modelling of Profile Claims in Multi-Parameter Email Campaigns},
+    pdfsubject={Master Thesis},
+    pdfauthor={Hacene Rahem},
+    pdfkeywords={Bayesian inference, probabilistic machine learning, multi-parameter email campaigns, profile claiming, decision support, delayed feedback},
+    pdfcreator={LaTeX with hyperref and KOMA-Script},
+    colorlinks=true,
+    urlcolor=black,
+    citecolor=black,
+    linkcolor=black,
+    breaklinks=true,
+    pdfpagemode=UseOutlines,
+    plainpages=false,
+    pdfpagelabels,
+    bookmarksnumbered,
+    pdfstartview=FitV,
+    pdfpagelayout=SinglePage,
+    pdfdisplaydoctitle=true
+]{hyperref}
+
+% Linked terminology used by the current chapters and 99_terms.tex.
+\DeclareRobustCommand{\term}[2]{%
+    \hyperlink{term:#1}{{\textbf{#2}}}%
+}
+\pdfstringdefDisableCommands{\def\term#1#2{#2}}
+
+% ----------------------------------------------------------------------
+% Setup bibliography using biblatex
+% ----------------------------------------------------------------------
+\usepackage[
+    backend=bibtex,
+    hyperref=true,
+    sortcites=true,
+    date=short,
+    bibencoding=utf8,
+    maxnames=3,
+    minnames=2,
+    giveninits=true,
+    sorting=nyt,
+    bibstyle=numeric,
+    citestyle=numeric-comp,
+    doi=false,
+    isbn=false,
+    url=false
 ]{biblatex}
-\setlength{\bibitemsep}{0.6em}  % spacing between the entries in the bibliography
-\setlength{\bibhang}{2em}       % intention after first line of entry
-% allow line breaks within bibliography entries
-\DeclareFieldFormat*{title}{#1}
-% reference titles are written italic instead of underline
-\DeclareFieldFormat*{titlecase}{%
-	\ifdef{\currentfield}{\ifcurrentfield{title}{\usefield{\textit}{\currentfield}}{#1}}{#1}
+\setlength{\bibitemsep}{0.6em}
+\setlength{\bibhang}{2em}
+\DeclareFieldFormat*{title}{\mkbibemph{#1}}
+\AtEveryBibitem{\clearlist{language}}
+\addbibresource{bibliography/bibliography.bib}
+\DeclareFieldFormat{labelnumber}{\mkbibbold{#1}}
+\DeclareFieldFormat{labelnumberwidth}{\mkbibbold{#1}}
+
+% ----------------------------------------------------------------------
+% Graphics paths and reusable chapter commands
+% ----------------------------------------------------------------------
+\graphicspath{{figures/}{logos/}}
+\newcommand{\field}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\dia}[2]{%
+    \begin{figure}[htbp]
+        \centering
+        \begin{tikzpicture}[
+            x=1cm,y=1cm,
+            box/.style={
+                draw=sea,rounded corners=2pt,fill=sea!5,text=ink,
+                font=\small\sffamily,align=center,
+                minimum height=9mm,inner sep=5pt
+            },
+            edge/.style={-{Stealth},thick,sea}
+        ]
+            #1
+        \end{tikzpicture}
+        \caption{#2}
+    \end{figure}%
 }
-% remove language property of bib-entry
-\AtEveryBibitem{%
-	\clearlist{language}%
-}
-\addbibresource{bibliography/bibliography.bib}% Include the bibliography database file
-%
-%
-% -----------------------------------------------------------------------------
-% set graphics path
-% -----------------------------------------------------------------------------
-\graphicspath{{figures/}}
-%
-%
-% -----------------------------------------------------------------------------
+
+% ----------------------------------------------------------------------
 % Figure placement enhancements
-% -----------------------------------------------------------------------------
-%LaTeX's figure placement algorithm is quite biased in favor of putting figures 
-%on a page by themselves, instead of on the top of a page with some text below it. 
-%Often, the result is esthetically unappealing (to be polite). Fortunately, the 
-%parameters of the algorithm can be changed. The main problem is that LaTeX per 
-%default only allows a part of the top of a text-page (70%) to contain figures, 
-%and requires at least 20% of a page to be text when text and figures share a page. 
-%These parameters should be set to more reasonable values, for example 85% and 10%.
-%\renewcommand{\topfraction}{0.85}
-%\renewcommand{\textfraction}{0.1}
-%
-%This helps, but sometimes LaTeX puts a figure on a page by itself, although it would 
-%fit perfectly well on the top of a page. This happens when the figure will not fit 
-%on the page where it was defined. LaTeX then attempts to put it on a figures-only 
-%page before it attempts to put it at the top of the next page. A page may contain 
-%figures alone if the figure(s) use at least half the page. To prevent half-empty 
-%pages this limit should probably be increased to around 75%.
-%Be careful not to make \floatpagefraction larger than \topfraction, then you risk to 
-%produce a figure that can neither go on the top of a text page, nor on a page by itself. 
-%If that happens, the figure and all later figures will be postponed until next time a
-%\clearpage is executed (typically at the end of a chapter or the end of the document). 
-%This will also happen if a figure is too large to fit on a page.
+% ----------------------------------------------------------------------
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
 \renewcommand{\floatpagefraction}{0.75}
-%
-%
-% -----------------------------------------------------------------------------
+
+% ----------------------------------------------------------------------
 % Miscellaneous document settings
-% -----------------------------------------------------------------------------
-\raggedbottom		% No blanc spaces in the page itself when using footnotes
-%
-%
-%
-%
-% -----------------------------------------------------------------------------
-% actual document
-% -----------------------------------------------------------------------------
+% ----------------------------------------------------------------------
+\raggedbottom
+\setlength{\parindent}{0pt}
+
+% ----------------------------------------------------------------------
+% Actual document
+% ----------------------------------------------------------------------
 \begin{document}
-	% --------------------------------------------------------------------------
-	% title page
-	\pagenumbering{alph}	% numbering with letters
-	\include{chapters/00_titlepage}
-	
-	% --------------------------------------------------------------------------
-	% front matter: table of contents, ...
-	\frontmatter								% start numbering pages
-	\pagenumbering{roman}						% numbering with roman numbers
-	\include{chapters/00_certificate}
-	% \include{chapters/00_abstract}
-	\pdfbookmark[1]{\contentsname}{front-toc-anc}
-	\tableofcontents
 
-	% --------------------------------------------------------------------------
-	% main matter: all chapters
-	\mainmatter									% start main part here
-	\pagenumbering{arabic}						% numbering with arabic numbers
+    % Title page
+    \pagenumbering{alph}
+    \include{chapters/00_titlepage}
+
+    % Front matter
+    \frontmatter
+    \IfFileExists{chapters/00_certificate.tex}{%
+        \include{chapters/00_certificate}%
+		}{}
 	\include{chapters/00_abstract}
-	\include{chapters/01_introduction}
-	\include{chapters/02_problem_statement}
-	\include{chapters/03_background}
-	\include{chapters/04_related_work}
-	\include{chapters/05_methodology}
-	\include{chapters/06_evaluation}
-	\include{chapters/07_conclusion}
-	\include{chapters/08_authorship}
-	% add more chapters here
+    \pdfbookmark[1]{\contentsname}{front-toc-anc}
+    \tableofcontents
 
-	% --------------------------------------------------------------------------
-	% appendix after two clear pages
-	\cleardoublepage{}
-	\addtocontents{toc}{\protect\vspace*{\baselineskip}}
-	\cleardoublepage
-	\phantomsection
-	\addcontentsline{toc}{chapter}{Abbreviations and Acronyms}	
-	% --------------------------------------------------------------------------
-	% including acronymes and list of figures and tables
-	\include{chapters/99_acronyms}
-	
-	% --------------------------------------------------------------------------
-	% bibliography
-	\nocite{*}						% Include all entries from *.bib
-	\printbibliography
+    % Main matter: chapter order follows the supplied template
+    \mainmatter
+    \include{chapters/01_introduction}
+    \include{chapters/02_problem_statement}
+    \include{chapters/03_background}
+    \include{chapters/04_related_work}
+    % \include{chapters/05_methodology}
+    % \include{chapters/06_evaluation}
+    % \include{chapters/07_conclusion}
+    \include{chapters/08_authorship}
+
+    % Abbreviations and terms: this chapter adds its own contents entry
+    \backmatter
+    \addtocontents{toc}{\protect\vspace*{\baselineskip}}
+    \include{chapters/99_terms}
+
+    % Bibliography
+    \nocite{*}
+    \printbibliography
 
 \end{document}

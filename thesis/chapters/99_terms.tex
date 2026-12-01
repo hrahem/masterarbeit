@@ -1,0 +1,110 @@
+\addchap{Abbreviations and Terms}
+Click a linked term in the thesis to jump to its definition here.
+\section*{Abbreviations}
+\begin{description}
+\item[\hypertarget{term:ai}{AI}] Artificial intelligence. Computer science methods for tasks such as learning from data, prediction and decision-making.
+
+\item[\hypertarget{term:csv}{CSV}] Comma-separated values. A text format that stores records as rows with separated fields.
+
+\item[\hypertarget{term:pap}{PAP}] Proactively created profile. A business profile created in advance by the platform on behalf of a business, before its owner claims and manages it.
+
+\item[\hypertarget{term:rq1}{RQ1}] Research question 1. Which combinations of available inputs are associated with completed profile claims?
+
+\item[\hypertarget{term:rq2}{RQ2}] Research question 2. Does combining several inputs improve prediction on later recipients?
+
+\item[\hypertarget{term:utc}{UTC}] Coordinated Universal Time. The common time reference used for timestamps in this study.
+
+\item[\hypertarget{term:zip}{ZIP}] ZIP archive. A file format used to package and compress the source files.
+
+\end{description}
+\section*{Technical terms}
+\begin{description}
+\item[\hypertarget{term:bayesian-inference}{Bayesian inference}] Updating a probability distribution over unknown model quantities by combining a prior with the likelihood of observed data.
+
+\item[\hypertarget{term:bayesian-updating}{Bayesian updating}] Applying Bayes' theorem to revise a prior distribution using new observations and obtain a posterior distribution.
+
+\item[\hypertarget{term:beta-distribution}{Beta distribution}] A distribution on probabilities between zero and one, controlled by two positive shape parameters.
+
+\item[\hypertarget{term:brier-score}{Brier score}] The mean squared difference between a predicted probability and a binary outcome. Lower values indicate better performance.
+
+\item[\hypertarget{term:calibration}{Calibration}] Agreement between predicted probabilities and observed outcome frequencies across comparable predictions.
+
+\item[\hypertarget{term:campaign-decision-rule}{Campaign decision rule}] A rule selecting a permitted campaign action from recipient context and contact history. Also called a policy.
+
+\item[\hypertarget{term:claim-rate}{Claim rate}] The fraction of eligible profiles that complete a claim within the specified observation window.
+
+\item[\hypertarget{term:cohort}{Cohort}] A group selected using the same eligibility rules within a specified period.
+
+\item[\hypertarget{term:confounding}{Confounding}] A situation where factors influencing the selected action also influence the outcome, complicating interpretation of observed differences.
+
+\item[\hypertarget{term:credible-interval}{Credible interval}] An interval containing a specified proportion of posterior probability under the fitted model.
+
+\item[\hypertarget{term:dataset-shift}{Dataset shift}] A change in the distribution of model inputs or outcomes between training and use.
+
+\item[\hypertarget{term:decision-rule}{Decision rule}] A mapping from information available about an eligible recipient to a permitted campaign action.
+
+\item[\hypertarget{term:delayed-feedback}{Delayed feedback}] The time lag between a decision and the availability of its outcome.
+
+\item[\hypertarget{term:eligible}{Eligibility}] Meeting the rules for a particular decision or comparison, including being unclaimed at its starting time.
+
+\item[\hypertarget{term:email-campaign}{Email campaign}] A planned set of email messages directed towards a defined outcome.
+
+\item[\hypertarget{term:engagement}{Engagement}] A recorded recipient interaction, such as a claim-link click, observed before the decision being modelled.
+
+\item[\hypertarget{term:feature}{Feature}] An input available to the model at the time of prediction or decision.
+
+\item[\hypertarget{term:information-leakage}{Information leakage}] Using information during training or evaluation that would not have been available at the decision time.
+
+\item[\hypertarget{term:intention-to-treat}{Intention-to-treat}] Analysing profiles according to their original random assignment, including profiles whose assigned contact was not delivered.
+
+\item[\hypertarget{term:interaction}{Interaction}] A relationship in which the effect of one input on the model prediction depends on another input.
+
+\item[\hypertarget{term:label}{Label}] The outcome attached to a training example. Here it is one for a claim within the observation window and zero after a complete window without a claim.
+
+\item[\hypertarget{term:likelihood}{Likelihood}] The probability of the observed data as a function of the model quantities being estimated.
+
+\item[\hypertarget{term:locale}{Locale}] The language and regional setting used for communication.
+
+\item[\hypertarget{term:log-loss}{Log loss}] A probability score that penalises confidently incorrect predictions. Lower values indicate better performance.
+
+\item[\hypertarget{term:multi-parameter-campaign}{Multi-parameter campaign}] A campaign whose decisions consider several inputs together, including recipient context, contact history and permitted actions.
+
+\item[\hypertarget{term:observation-window}{Observation window}] The period after a specified starting time during which a completed claim counts towards the outcome.
+
+\item[\hypertarget{term:overlap}{Overlap}] The availability of different actions among comparable recipients, allowing those actions to be compared within the supported contexts.
+
+\item[\hypertarget{term:partial-pooling}{Partial pooling}] Sharing evidence across related groups while allowing each group to have its own estimate.
+
+\item[\hypertarget{term:personalisation}{Personalisation}] Adapting message content or campaign actions using recipient information.
+
+\item[\hypertarget{term:policy}{Policy}] A decision rule assigning an action to an eligible situation.
+
+\item[\hypertarget{term:posterior}{Posterior}] The updated distribution over model quantities after combining the prior and likelihood.
+
+\item[\hypertarget{term:posterior-predictive-distribution}{Posterior predictive distribution}] A distribution for future outcomes obtained by averaging predictions over the posterior uncertainty in model parameters.
+
+\item[\hypertarget{term:prior}{Prior}] The distribution representing uncertainty about model quantities before the observations in the current update are used.
+
+\item[\hypertarget{term:profile-claim}{Profile claim}] Completion of the process through which an authorised business representative takes control of a PAP and can manage it.
+
+\item[\hypertarget{term:randomised-field-experiment}{Randomised field experiment}] An experiment in an actual campaign that assigns eligible recipients to alternative actions or rules by chance.
+
+\item[\hypertarget{term:risk-set}{Risk set}] Profiles still unclaimed, eligible and under observation at a particular time.
+
+\item[\hypertarget{term:scoring-rule}{Scoring rule}] A numerical measure evaluating a forecast probability after its outcome is observed.
+
+\item[\hypertarget{term:sequence}{Sequence}] The order of messages sent to a recipient, such as an initial invitation followed by reminders.
+
+\item[\hypertarget{term:strictly-proper}{Strictly proper scoring rule}] A scoring rule whose best expected score is achieved by reporting the true probability assessment.
+
+\item[\hypertarget{term:supervised-prediction-model}{Supervised prediction model}] A model trained using examples with known outcomes to predict outcomes for new inputs.
+
+\item[\hypertarget{term:target-trial}{Target trial}] An explicit specification of the experiment needed to answer a causal question, including eligibility, actions, starting time and outcome.
+
+\item[\hypertarget{term:time-to-event-model}{Time-to-event model}] A model of the time until an event such as a completed claim, accounting for the observation period.
+
+\item[\hypertarget{term:training-example}{Training example}] A record pairing features available at the decision with the outcome observed during the specified window.
+
+\item[\hypertarget{term:unit-of-analysis}{Unit of analysis}] The entity counted once in a comparison. The campaign-wide comparison uses one business profile.
+
+\end{description}

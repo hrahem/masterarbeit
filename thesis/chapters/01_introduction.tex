@@ -1,26 +1,40 @@
 \chapter{Introduction}
 Digital marketing has become an important communication channel for modern businesses. Among the available marketing methods, email campaigns provide direct communication with customers and can deliver personalised content. Companies use email campaigns for customer engagement, product promotion, newsletters, retention strategies and advertising.
 
-However, designing effective email campaigns is a complex and data-intensive task. Decisions about the target audience, timing of delivery, content structure and sequence of messages depend on one another. For instance, a reminder sent three days after an invitation reaches owners who have had less time to respond than those receiving it after ten days. Comparing the two groups therefore requires a precise description of who was eligible at each decision.
+However, designing effective email campaigns is a complex and data-intensive task. Decisions about the target audience, timing of delivery, content structure and \term{sequence}{sequence} of messages depend on one another. For instance, a reminder sent three days after an invitation reaches owners who have had less time to respond than those receiving it after ten days. Comparing the two groups therefore requires a precise description of who was \term{eligible}{eligible} at each decision.
 
-Machine learning, a field of artificial intelligence (AI), uses observed examples to learn a rule for prediction or decision-making. Machine learning algorithms can analyse historical campaign data and discover patterns related to recipient behaviour. Here the computational task is to estimate the probability of a specific event for a particular recipient and sending decision.
+Machine learning, a field of \term{ai}{AI}, uses observed examples to learn a rule for prediction or decision-making. Machine learning algorithms can analyse historical campaign data and discover patterns related to recipient behaviour. Here the computational task is to estimate the probability of a specific event for a particular recipient and sending decision.
 
-An online directory can create an entry for a business before its owner takes over its management. A \emph{proactively created profile} (PAP) is such an entry, created by the platform in advance on behalf of the business. When an authorised representative completes the steps required to take control of it, the directory records a \emph{profile claim}. An invitation email gives the representative a route to that outcome. Opening the message, following its link and completing the claim are three distinct events. In this thesis, success means completing the claim.
+\section{Company Context and Thesis Motivation}
+\label{sec:company-context}
 
-Consider two decisions. For a business receiving its first invitation, the sender might choose between a morning and an afternoon send. For a business invited last week, the sender must first decide whether a reminder is appropriate. A recorded click on the earlier invitation may help inform the second decision. Once the owner has claimed, the reason for sending a reminder has disappeared.
+This thesis is conducted as an external master's thesis in cooperation with ProvenExpert. They provide a platform on which businesses can collect customer feedback and present reviews through business profiles. Its services also allow reviews from different platforms to be brought together in one profile~\cite{provenexpert_platform}.
 
-An \emph{email campaign} is a planned set of messages directed towards a defined outcome. Its \emph{sequence} is the order in which a recipient may receive those messages, for example an initial invitation followed by two reminders. At each decision, three kinds of information play different roles.
+The practical motivation for this research comes from the company's \term{pap}{PAP} invitation process. Invitation emails ask business owners to take over and manage their profiles. Opening a message, following its link and completing a \term{profile-claim}{profile claim} are three distinct events. In this thesis, success means completing the claim. All profiles in the supplied dataset are \term{pap}{PAPs}, since the campaign targets this population.
+
+ProvenExpert provides historical campaign data and the domain knowledge needed to interpret the records. These records connect invitations with profile information and observed claim outcomes. They provide the setting for investigating how earlier observations can inform later campaign decisions. The practical objective is to increase the proportion of invited owners who complete a claim.
+
+The corresponding research task is to develop and evaluate a Bayesian approach that estimates claim probabilities from multiple inputs, represents uncertainty in those estimates and supports a clearly specified campaign decision. The company setting gives this task concrete inputs and measurable outcomes. The scientific contribution concerns how these records are transformed into learning examples, how predictions are evaluated on later observations and how a proposed decision rule could be tested for its effect on completed claims.
+
+Consider two decisions. For a business receiving its first invitation, the sender might choose an available message and send slot. For a business invited last week, the sender must first decide whether a reminder is appropriate. A recorded click on the earlier invitation may help inform the second decision. Once the owner has claimed, no further claim reminder is needed.
+
+The \term{email-campaign}{email campaign} follows a sequence that may include an initial invitation and two reminders. At each decision, three kinds of information play different roles.
+
 \begin{description}
-\item[Recipient context] describes the business before a decision. Examples include industry, location and \emph{locale}, the language and regional setting used for communication.
-\item[Contact history] records what has already happened, including earlier sends and their dates. \emph{Engagement} means an observable recipient action, such as a click recorded before the current decision.
-\item[Campaign action] is a choice the sender can make. Examples include choosing a send time, selecting a message, delaying a reminder or ending the sequence.
+  \item[Recipient context] describes the business before a decision. Examples include industry, location and \term{locale}{locale}.
+  \item[Contact history] records what has already happened, including earlier sends and their dates. \term{engagement}{Engagement} includes clicks recorded before the current decision.
+  \item[Campaign action] is a choice the sender can make. Examples include choosing a send time, selecting a message, delaying a reminder or ending the sequence.
 \end{description}
-A \emph{multi-parameter campaign} uses several inputs together to choose an action. A \emph{decision rule} specifies which action to take for each eligible situation. For example, it might use the business's locale and the time since its last invitation to choose a reminder slot.
+
+In a \term{multi-parameter-campaign}{multi-parameter campaign}, a \term{decision-rule}{decision rule} combines the available inputs to select an action. Industry and location describe the recipient; the model uses them to inform its recommendation. For example, the rule could use a business's industry, locale and previous engagement to recommend a message and a reminder slot. The stage already reached in the sequence determines which actions remain appropriate.
+
+The framework therefore considers several parameters together. The parameters that can be evaluated in a particular experiment depend on which values were recorded before each decision and which campaign actions actually varied in the data. A field that appears in a dataset is not automatically suitable for predicting an earlier outcome. Similarly, a message listed in a template catalogue cannot be evaluated as an alternative unless there is evidence of its use or it is tested in a new experiment.
 
 \section*{How an invitation becomes a training example}
-Suppose an unclaimed profile receives its first invitation on Monday at 10:00. The question for the model is simple: how likely is the owner to claim this profile within the next seven days? At the moment the email is sent, the system can record the profile's locale, the send time and the fact that this is the first invitation. Each recorded input used for prediction is called a \emph{feature}. The owner's response is still unknown.
 
-The seven days following the send form the \emph{observation window}, the period during which a completed claim counts towards this prediction. Suppose the owner clicks the link on Wednesday and takes over the profile on Friday. The click records an interaction. Friday's claim determines the \emph{label}, the answer attached to this example: one for a completed claim within the window, zero if the full window passes without one. Figure~\ref{fig:claimworkflow} shows where each piece of information enters the record.
+Suppose an unclaimed profile receives its first invitation on Monday at 10:00. The question for the model is simple: how likely is the owner to claim this profile within the next seven days? At the moment the email is sent, the system can record the profile's locale, the send time and the fact that this is the first invitation. These recorded inputs become the model \term{feature}{features}. The owner's response is still unknown. This example uses a seven-day period to illustrate the workflow; the evaluation specifies the periods used in the experiment.
+
+The invitation has a seven-day \term{observation-window}{observation window}. Suppose the owner clicks the link on Wednesday and takes over the profile on Friday. Friday's claim determines the \term{label}{label} attached to this example: one for a completed claim within the window, zero if the full window passes without one. Wednesday's click occurs after the invitation, so it cannot be used as an input to Monday's prediction. Figure~\ref{fig:claimworkflow} shows the order of these events.
 
 \begin{figure}[htbp]
 \centering
@@ -37,14 +51,14 @@ The seven days following the send form the \emph{observation window}, the period
 \draw[sea] (0,-1.18)--(0,-1.32)--(10.5,-1.32)--(10.5,-1.18);
 \node[below,text=sea] at (5.25,-1.35){Seven-day observation window};
 \end{tikzpicture}
-\caption{One initial invitation and its outcome. The Friday claim gives this profile a seven-day label of one.}
+\caption{One initial invitation and its outcome. The Friday claim gives this profile a seven-day label of one. Only information available at sending is used for the initial prediction.}
 \label{fig:claimworkflow}
 \end{figure}
 
-A \emph{training example} pairs the features recorded at sending with the label for the same profile. If the owner had clicked on Wednesday but claimed only after the following Monday at 10:00, those original features would be identical and the seven-day label would be zero. A claim on the deadline itself counts as one.
+This invitation and its observed outcome form a \term{training-example}{training example}. If the owner had clicked on Wednesday but claimed only after the following Monday at 10:00, those original features would be identical and the seven-day label would be zero. A claim on the deadline itself counts as one. If the data end before the window closes and no claim has yet been observed, the outcome is not treated as a confirmed zero.
 
-Across many such examples, the model uses the counts of claims and invitations under comparable sending conditions to update its estimate of claim probability. This is \emph{Bayesian updating}: an initial estimate and its uncertainty are revised using the observed outcomes. For a later invitation, the model uses the features available at sending to produce a probability. Once that invitation's window closes, its outcome can be used to check the forecast.
+Across many such examples, the model uses observed claims and invitations under comparable conditions to update its estimate of claim probability. Through \term{bayesian-updating}{Bayesian updating}, initial assumptions and their uncertainty are revised using observed outcomes. For a later invitation, the model uses the features available at sending to produce a probability. Once that invitation's window closes, its outcome can be used to check the forecast.
 
-The \emph{claim rate} is the fraction of eligible profiles that complete a claim within a stated period. Suppose afternoon invitations have a higher claim rate than morning invitations. If afternoon recipients also tended to have clicked an earlier message, two explanations fit the observation: the hour mattered, or those recipients were already more likely to claim. A prediction for a similar afternoon group can be accurate even when moving morning recipients into that slot would produce no additional claims.
+An accurate forecast alone does not establish that a recommended action increases claims. Suppose one reminder configuration has a higher \term{claim-rate}{claim rate} than another. If its recipients were also more likely to have clicked an earlier message, the difference could reflect their earlier engagement, the reminder configuration or both. A prediction for similar recipients can be accurate even when changing the configuration produces no additional claims.
 
-This distinction shapes the research question. How accurately can earlier invitations predict future claims, and under what conditions does acting on those predictions increase the number of claims? The link between the questions is a decision rule whose inputs, permitted actions and success measure can be specified before a message is sent.
+This distinction shapes the research question. How accurately can earlier invitations predict future claims, and under what conditions does acting on those predictions increase the number of claims? The link between the questions is a decision rule whose inputs, permitted actions and success measure can be specified before a message is sent. Historical evaluation examines the quality of its predictions; a proposed controlled field experiment examines whether using the rule improves claim outcomes.
